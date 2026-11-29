@@ -1,0 +1,5659 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntelliSched Pro — Intelligent CPU Scheduling Simulator & Kernel Profiler</title>
+  <meta name="description" content="Professional Operating Systems CPU scheduling algorithm simulator with interactive multi-track Gantt charts, hardware core cockpit, real-time playback, performance KPIs, and algorithmic intelligence." />
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEMING (STUDIO PRO OS ARCHITECTURE)
+       ========================================================================== */
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes borderPulse {
+      0%, 100% { border-color: var(--border-subtle); }
+      50% { border-color: var(--accent-primary); }
+    }
+    :root {
+      /* Dark Theme (Default - Deep Obsidian & Electric Accents) */
+      --bg-base: #07090e;
+      --bg-surface: #0d121f;
+      --bg-elevated: #12192c;
+      --bg-hover: #19233c;
+      --bg-active: #202d4d;
+      --bg-glass: rgba(13, 18, 31, 0.75);
+
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-medium: rgba(255, 255, 255, 0.12);
+      --border-focus: rgba(99, 102, 241, 0.55);
+      --border-glow: rgba(99, 102, 241, 0.25);
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --text-inverse: #0b0f19;
+
+      /* Primary & Functional Accents */
+      --accent-primary: #6366f1;       /* Indigo */
+      --accent-primary-hover: #4f46e5;
+      --accent-primary-subtle: rgba(99, 102, 241, 0.14);
+      --accent-glow: rgba(99, 102, 241, 0.35);
+
+      --color-success: #10b981;       /* Emerald */
+      --color-success-subtle: rgba(16, 185, 129, 0.14);
+      --color-warning: #f59e0b;       /* Amber */
+      --color-warning-subtle: rgba(245, 158, 11, 0.14);
+      --color-danger: #ef4444;        /* Crimson */
+      --color-danger-subtle: rgba(239, 68, 68, 0.14);
+      --color-info: #06b6d4;          /* Cyan */
+      --color-info-subtle: rgba(6, 182, 212, 0.14);
+      --color-purple: #a855f7;
+
+      /* Process Identity Palette */
+      --p1: #10b981;
+      --p2: #3b82f6;
+      --p3: #8b5cf6;
+      --p4: #f59e0b;
+      --p5: #ec4899;
+      --p6: #06b6d4;
+      --p7: #f97316;
+      --p8: #14b8a6;
+      --p9: #a855f7;
+      --p10: #ef4444;
+
+      --idle-pattern: repeating-linear-gradient(45deg, #1e293b, #1e293b 8px, #0f172a 8px, #0f172a 16px);
+      --idle-border: rgba(148, 163, 184, 0.2);
+
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+
+      --font-size-label: 0.70rem;
+      --font-size-caption: 0.72rem;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --shadow-glow: 0 0 24px var(--accent-glow);
+    }
+
+    html[data-theme="light"] {
+      /* Light Theme - Arctic Studio Architecture */
+      --bg-base: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-elevated: #edf1f8;
+      --bg-hover: #e2e8f3;
+      --bg-active: #d6e0ef;
+      --bg-glass: rgba(255, 255, 255, 0.85);
+
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-medium: rgba(15, 23, 42, 0.14);
+      --border-focus: rgba(79, 70, 229, 0.6);
+      --border-glow: rgba(79, 70, 229, 0.2);
+
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #94a3b8;
+      --text-inverse: #ffffff;
+
+      --accent-primary: #4f46e5;
+      --accent-primary-hover: #4338ca;
+      --accent-primary-subtle: rgba(79, 70, 229, 0.1);
+      --accent-glow: rgba(79, 70, 229, 0.2);
+
+      --color-success: #059669;
+      --color-success-subtle: rgba(5, 150, 105, 0.1);
+      --color-warning: #d97706;
+      --color-warning-subtle: rgba(217, 119, 6, 0.1);
+      --color-danger: #dc2626;
+      --color-danger-subtle: rgba(220, 38, 38, 0.1);
+      --color-info: #0284c7;
+      --color-info-subtle: rgba(2, 132, 199, 0.1);
+
+      --idle-pattern: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 8px, #f1f5f9 8px, #f1f5f9 16px);
+      --idle-border: rgba(100, 116, 139, 0.2);
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+      --shadow-glow: 0 0 20px rgba(79, 70, 229, 0.15);
+    }
+
+    /* ==========================================================================
+       BASE & RESET
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      min-height: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      background-image: 
+        radial-gradient(1200px circle at 50% -120px, rgba(99, 102, 241, 0.12), transparent 70%),
+        radial-gradient(800px circle at 90% 400px, rgba(6, 182, 212, 0.04), transparent 60%),
+        radial-gradient(600px circle at 10% 80%, rgba(168, 85, 247, 0.04), transparent 50%);
+      color: var(--text-main);
+      height: 100dvh;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-medium);
+      border-radius: var(--radius-full);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       TOP APP HEADER
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-glass);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 12px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+
+    .header-inner {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 4px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-xs);
+      background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .brand-logo svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .brand-logo::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      z-index: -1;
+      opacity: 0.4;
+      filter: blur(3px);
+    }
+
+    .brand-text h1 {
+      font-size: 0.90rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.15;
+    }
+
+    .brand-gradient {
+      background: linear-gradient(120deg, var(--text-main) 40%, var(--accent-primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-badge {
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background: var(--accent-primary-subtle);
+      color: var(--accent-primary);
+      border: 1px solid var(--border-glow);
+    }
+
+    .brand-subtitle {
+      font-size: var(--font-size-caption);
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Live Telemetry Pill */
+    .telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.70rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-success);
+      box-shadow: 0 0 8px var(--color-success);
+      animation: pulseGlow 2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-header-action {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 4px 8px;
+      border-radius: var(--radius-xs);
+      font-size: 0.70rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-header-action:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-medium);
+      transform: translateY(-1px);
+    }
+
+    .btn-header-action:active {
+      transform: translateY(0);
+    }
+
+    .theme-toggle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-xs);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-medium);
+      transform: rotate(15deg);
+    }
+
+    /* ==========================================================================
+       APP CONTAINER & DUAL-COLUMN LAYOUT
+       ========================================================================== */
+    .app-container {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      margin: 0;
+      padding: clamp(12px, 1.6vw, 24px) clamp(12px, 1.8vw, 28px);
+      display: grid;
+      grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
+      gap: clamp(12px, 1.6vw, 24px);
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Generic Card Primitive */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      animation: slideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .card:hover {
+      border-color: var(--border-medium);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ==========================================================================
+       SIDEBAR: WORKLOAD & CONTROLS
+       ========================================================================== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 2px;
+      overscroll-behavior: contain;
+    }
+
+    .sidebar .card:nth-child(1) { animation-delay: 0ms; }
+    .sidebar .card:nth-child(2) { animation-delay: 60ms; }
+    .sidebar .card:nth-child(3) { animation-delay: 120ms; }
+
+    /* Main Run Simulation CTA */
+    .action-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 8px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-elevated) 100%);
+      border: 1px solid var(--border-medium);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-run {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #06b6d4 100%);
+      color: #ffffff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: var(--radius-xs);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-run::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.6s;
+    }
+
+    .btn-run:hover::before {
+      left: 100%;
+    }
+
+    .btn-run:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.45);
+    }
+
+    .btn-run:active {
+      transform: translateY(0);
+    }
+
+    .btn-run-kbd {
+      font-size: var(--font-size-label);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 1px 4px;
+      border-radius: var(--radius-xs);
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .action-sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 3px 6px;
+      border-radius: var(--radius-xs);
+      font-size: var(--font-size-label);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-medium);
+    }
+
+    /* Section Headers */
+    .section-label {
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Algorithm Picker Grid */
+    .algo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+    }
+
+    .algo-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      padding: 3px 5px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .algo-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(99, 102, 241, 0.06) 100%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .algo-btn:hover::after,
+    .algo-btn.active::after {
+      opacity: 1;
+    }
+
+    .algo-btn.full-width {
+      grid-column: span 2;
+    }
+
+    .algo-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-medium);
+      transform: translateY(-1px);
+    }
+
+    .algo-btn.active {
+      background: var(--accent-primary-subtle);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 12px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .algo-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .algo-name {
+      font-size: var(--font-size-caption);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .algo-check {
+      display: none;
+      width: 12px;
+      height: 12px;
+      color: var(--accent-primary);
+    }
+
+    .algo-btn.active .algo-check {
+      display: block;
+    }
+
+    .algo-tag {
+      font-size: var(--font-size-label);
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .algo-btn.active .algo-tag {
+      color: var(--accent-primary);
+    }
+
+    /* Algorithm Specs & Description Box */
+    .algo-info-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      padding: 4px 6px;
+      font-size: var(--font-size-label);
+      line-height: 1.3;
+      color: var(--text-muted);
+      margin-top: 3px;
+      min-width: 0;
+    }
+
+    .algo-info-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+      padding-top: 3px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: var(--font-size-label);
+      color: var(--text-dim);
+    }
+
+    .algo-info-meta strong {
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Quantum Field Box */
+    .quantum-card {
+      margin-top: 3px;
+      background: var(--bg-hover);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-xs);
+      padding: 3px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .quantum-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .quantum-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quantum-input {
+      width: 42px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      color: var(--text-main);
+      border-radius: var(--radius-xs);
+      padding: 2px 4px;
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .quantum-input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    /* Process Workload Manager */
+    .proc-table-wrap {
+      max-height: none;
+      overflow: visible;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+
+    .proc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-label);
+    }
+
+    .proc-table th {
+      background: var(--bg-surface);
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: var(--font-size-label);
+      letter-spacing: 0.05em;
+      padding: 2px 4px;
+      text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .proc-table td {
+      padding: 2px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    .proc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pid-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 16px;
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: var(--font-size-label);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .proc-input {
+      width: 40px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 1px 3px;
+      border-radius: var(--radius-xs);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-caption);
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .proc-input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .btn-delete-row {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 1px 3px;
+      border-radius: var(--radius-xs);
+      font-size: 0.70rem;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .btn-delete-row:hover {
+      color: var(--color-danger);
+      background: var(--color-danger-subtle);
+    }
+
+    /* Workload Presets Grid */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+      margin-top: 3px;
+    }
+
+    .preset-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 3px 5px;
+      border-radius: var(--radius-xs);
+      font-size: var(--font-size-label);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+      border-color: var(--border-medium);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT VIEWPORT & NAVIGATION TABS
+       ========================================================================== */
+    .main-viewport {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Floating Tab Navigation Bar */
+    .tabs-nav {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+      max-width: 100%;
+      padding: 3px 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tab-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: var(--radius-xs);
+      font-size: 0.70rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid transparent;
+      user-select: none;
+      flex: 0 0 auto;
+    }
+
+    .tab-item:hover {
+      color: var(--text-main);
+      background: var(--bg-hover);
+    }
+
+    .tab-item.active {
+      color: var(--text-main);
+      background: var(--bg-elevated);
+      border-color: var(--border-medium);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .tab-item.active svg {
+      color: var(--accent-primary);
+    }
+
+    .tab-badge {
+      font-size: var(--font-size-label);
+      padding: 1px 5px;
+      border-radius: var(--radius-full);
+      background: var(--accent-primary-subtle);
+      color: var(--accent-primary);
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Tab Panes */
+    .tab-pane {
+      display: none;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .tab-pane.active {
+      display: flex;
+      flex-direction: column;
+      animation: tabSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes tabSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       TAB 1: GANTT CHART (STUDIO PRO TIMELINE)
+       ========================================================================== */
+    .gantt-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .gantt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .gantt-title-wrap h2 {
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .gantt-subtitle {
+      font-size: var(--font-size-caption);
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .gantt-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-btn-group {
+      display: inline-flex;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      overflow: hidden;
+      background: var(--bg-elevated);
+    }
+
+    .btn-zoom {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 3px 7px;
+      font-size: var(--font-size-label);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-zoom:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-zoom + .btn-zoom {
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    /* Canvas / Tracks Scrollport */
+    .gantt-canvas-wrap {
+      overflow-x: auto;
+      overflow-y: auto;
+      padding: 4px 0 8px;
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .gantt-tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      min-width: 100%;
+      position: relative;
+    }
+
+    /* Vertical hover crosshair / playhead */
+    .gantt-playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 8px #ffffff, 0 0 16px var(--accent-primary);
+      pointer-events: none;
+      z-index: 20;
+      display: none;
+      transition: left 0.05s linear;
+    }
+
+    .gantt-playhead-badge {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-primary);
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: var(--radius-xs);
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .gantt-track-row {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gantt-track-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: right;
+      letter-spacing: -0.02em;
+    }
+
+    .gantt-track-bar {
+      height: 24px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-xs);
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .gantt-track-row.master .gantt-track-bar {
+      height: 28px;
+      border-color: var(--border-medium);
+      background: var(--bg-base);
+    }
+
+    /* Individual Slice Blocks */
+    .gantt-block {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: filter 0.15s ease, transform 0.15s ease;
+      overflow: hidden;
+      border-right: 1px solid rgba(0, 0, 0, 0.3);
+      user-select: none;
+    }
+
+    .gantt-block:hover {
+      filter: brightness(1.2);
+      z-index: 5;
+    }
+
+    .gantt-block .block-dur {
+      font-size: 0.64rem;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .gantt-block.idle {
+      background: var(--idle-pattern);
+      border: 1px dashed var(--idle-border);
+      color: var(--text-dim);
+      font-size: var(--font-size-label);
+      letter-spacing: 0.05em;
+    }
+
+    /* Ruler */
+    .gantt-ruler {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      column-gap: 12px;
+      height: 18px;
+      margin-top: 4px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .gantt-ruler-axis {
+      position: relative;
+      min-width: 0;
+      border-top: 1px solid var(--border-medium);
+    }
+
+    .ruler-tick {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ruler-tick.start {
+      transform: none;
+      align-items: flex-start;
+    }
+
+    .ruler-tick.end {
+      transform: translateX(-100%);
+      align-items: flex-end;
+    }
+
+    .ruler-tick::before {
+      content: '';
+      width: 1px;
+      height: 5px;
+      background: var(--border-medium);
+      margin-bottom: 2px;
+    }
+
+    /* Legend */
+    .gantt-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--font-size-label);
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-xs);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Tooltip */
+    #gantt-tooltip {
+      position: fixed;
+      display: none;
+      z-index: 1000;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+      backdrop-filter: blur(12px);
+      line-height: 1.5;
+    }    /* ==========================================================================
+       TAB 2: HARDWARE COCKPIT & LIVE SIMULATOR
+       ========================================================================== */
+    .cockpit-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 0 0 auto;
+      min-height: auto;
+    }
+
+    /* Top Playback Station */
+    .playback-station {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .playback-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-play-action {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 4px 8px;
+      border-radius: var(--radius-xs);
+      font-size: 0.70rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-play-action:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-medium);
+    }
+
+    .btn-play-action.primary {
+      background: linear-gradient(135deg, var(--accent-primary) 0%, #06b6d4 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-play-action.primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    /* Digital Glowing Clock */
+    .digital-clock-panel {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-medium);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .digital-clock-label {
+      font-size: var(--font-size-label);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .digital-clock-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+      text-shadow: 0 0 10px var(--accent-glow);
+      line-height: 1;
+    }
+
+    .digital-clock-unit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    /* Speed and Scrubber */
+    .speed-scrubber-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scrubber-slider {
+      width: 90px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    /* Hardware Architecture Visualizer (CPU Core & Pipeline) */
+    .hardware-visualizer {
+      display: grid;
+      grid-template-columns: 240px 1fr 200px;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-height: auto;
+    }
+
+    @media (max-width: 900px) {
+      .hardware-visualizer {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* CPU Core Socket Widget */
+    .cpu-socket-card {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-elevated) 100%);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cpu-chip-diagram {
+      width: 100%;
+      height: 70px;
+      background: var(--bg-base);
+      border: 2px solid var(--border-medium);
+      border-radius: var(--radius-xs);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .chip-pins {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 4px;
+      background: repeating-linear-gradient(to bottom, #d97706, #d97706 3px, transparent 3px, transparent 6px);
+    }
+
+    .chip-pins.right {
+      left: auto;
+      right: 0;
+    }
+
+    .chip-active-proc {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--color-success);
+      text-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip-status-text {
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+
+    /* Pipeline Queue Track */
+    .pipeline-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ready-queue-track {
+      min-height: 50px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-medium);
+      border-radius: var(--radius-xs);
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .queue-token {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      padding: 3px 6px;
+      border-radius: var(--radius-xs);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.68rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      box-shadow: var(--shadow-sm);
+      animation: tokenIn 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    @keyframes tokenIn {
+      from { transform: scale(0.8) translateY(-4px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .queue-token-sub {
+      font-size: var(--font-size-label);
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    /* Terminated Card */
+    .terminated-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .terminated-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    /* Lanes Panel */
+    .lanes-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lanes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .lane-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      padding: 6px 10px;
+      display: grid;
+      grid-template-columns: 32px minmax(120px, 160px) minmax(0, 1fr) 100px;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .lane-item.running {
+      border-color: var(--accent-primary);
+      background: var(--bg-hover);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .lane-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.72rem;
+    }
+
+    .lane-meta h4 {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .lane-meta span {
+      display: block;
+      font-size: var(--font-size-caption);
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.35;
+    }
+
+    .lane-progress-bar {
+      height: 8px;
+      background: var(--bg-base);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      position: relative;
+    }
+
+    .lane-progress-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.15s ease;
+    }
+
+    .lane-progress-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--font-size-label);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 2px;
+    }
+
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 100px;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .state-badge.running {
+      background: var(--color-success-subtle);
+      color: var(--color-success);
+      border: 1px solid var(--color-success);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.25);
+    }
+
+    .state-badge.ready {
+      background: var(--color-info-subtle);
+      color: var(--color-info);
+    }
+
+    .state-badge.waiting {
+      background: var(--bg-base);
+      color: var(--text-dim);
+    }
+
+    .state-badge.done {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+    }
+
+    /* Live Kernel Log Ticker */
+    .kernel-log-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kernel-log-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      padding: 6px 8px;
+      height: 70px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-caption);
+      line-height: 1.4;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .kernel-log-line {
+      display: flex;
+      gap: 6px;
+    }
+
+    .log-ts {
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .log-msg {
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       TAB 3: METRICS & KPIS (EXECUTIVE DASHBOARD)
+       ========================================================================== */
+    .metrics-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      padding: 6px 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+      animation: slideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), #06b6d4);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-medium);
+      transform: translateY(-1px);
+    }
+
+    .kpi-card:hover::before {
+      opacity: 1;
+    }
+
+    .kpi-card:nth-child(1) { animation-delay: 0ms; }
+    .kpi-card:nth-child(2) { animation-delay: 30ms; }
+    .kpi-card:nth-child(3) { animation-delay: 60ms; }
+    .kpi-card:nth-child(4) { animation-delay: 90ms; }
+    .kpi-card:nth-child(5) { animation-delay: 120ms; }
+
+    .kpi-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .kpi-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--radius-xs);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      animation: countUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .kpi-sub {
+      font-size: var(--font-size-label);
+      color: var(--text-muted);
+    }
+
+    /* Bar Distribution Chart Card */
+    .bar-chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+      flex: 0 0 auto;
+      min-height: auto;
+    }
+
+    .proc-chart-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-bottom: 12px;
+    }
+
+    .proc-chart-title {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .proc-chart-formula {
+      color: var(--text-dim);
+      font-size: var(--font-size-label);
+    }
+
+    .proc-chart-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-bottom: 12px;
+      color: var(--text-muted);
+      font-size: var(--font-size-label);
+    }
+
+    .proc-chart-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .proc-chart-swatch {
+      width: 10px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--accent-primary);
+    }
+
+    .proc-chart-swatch.waiting {
+      opacity: 0.45;
+    }
+
+    .proc-chart-scale,
+    .proc-bar-row {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .proc-chart-scale {
+      margin-bottom: 4px;
+    }
+
+    .proc-chart-scale-label {
+      color: var(--text-dim);
+      font-size: var(--font-size-label);
+      text-align: right;
+    }
+
+    .proc-chart-axis {
+      position: relative;
+      height: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .proc-chart-tick {
+      position: absolute;
+      bottom: 3px;
+      transform: translateX(-50%);
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      white-space: nowrap;
+    }
+
+    .proc-chart-tick:first-child {
+      transform: none;
+    }
+
+    .proc-chart-tick:last-child {
+      transform: translateX(-100%);
+    }
+
+    .proc-bar-row {
+      padding: 9px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .proc-bar-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .proc-bar-dual {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dual-track {
+      height: 9px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .dual-fill {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      transition: width 0.3s ease;
+    }
+
+    .dual-nums {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      font-size: var(--font-size-label);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ==========================================================================
+       TAB 4: PROCESS RESULTS TABLE
+       ========================================================================== */
+    .data-table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow: visible;
+      box-shadow: var(--shadow-sm);
+      animation: slideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+      flex: 0 0 auto;
+      min-height: auto;
+    }
+
+    .data-table-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .table-toolbar {
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+
+    .data-table {
+      width: 100%;
+      min-width: 900px;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .data-table th {
+      background: var(--bg-elevated);
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: var(--font-size-label);
+      letter-spacing: 0.05em;
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-main);
+      transition: background 0.15s ease;
+    }
+
+    .data-table tr {
+      transition: transform 0.15s ease;
+    }
+
+    .data-table tr:hover td {
+      background: var(--bg-hover);
+    }
+
+    .data-table tr:hover {
+      transform: scale(1.001);
+    }
+
+    .data-table tfoot td {
+      background: var(--bg-elevated);
+      font-weight: 800;
+      color: var(--text-main);
+      border-top: 2px solid var(--border-medium);
+      border-bottom: none;
+    }
+
+    /* ==========================================================================
+       TAB 5: SYSTEM ANALYSIS & RECOMMENDATIONS
+       ========================================================================== */
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 8px;
+    }
+
+    .analysis-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: slideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .analysis-card:hover {
+      border-color: var(--border-medium);
+      box-shadow: var(--shadow-md);
+    }
+
+    .analysis-card:nth-child(1) { animation-delay: 0ms; }
+    .analysis-card:nth-child(2) { animation-delay: 80ms; }
+
+    .analysis-card-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .analysis-card-body {
+      font-size: var(--font-size-caption);
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-xs);
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      margin-top: 4px;
+      width: fit-content;
+    }
+
+    .alert-pill.warn {
+      background: var(--color-warning-subtle);
+      color: var(--color-warning);
+    }
+
+    .alert-pill.success {
+      background: var(--color-success-subtle);
+      color: var(--color-success);
+    }
+
+    /* ==========================================================================
+       TAB 6: BENCHMARK (COMPARE ALL ALGORITHMS)
+       ========================================================================== */
+    .compare-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-height: auto;
+    }
+
+    /* Stacked Mini-Gantt Visual Comparison */
+    .mini-gantts-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mini-gantt-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mini-gantt-row {
+      display: grid;
+      grid-template-columns: 80px minmax(0, 1fr) max-content;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-gantt-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mini-gantt-bar {
+      height: 16px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-xs);
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mini-gantt-wait {
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-caption);
+      color: var(--text-dim);
+      text-align: right;
+    }
+
+    .benchmark-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+    }
+
+    .bench-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bench-title {
+      font-size: var(--font-size-caption);
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bench-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: var(--font-size-label);
+    }
+
+    .bench-algo-lbl {
+      width: 60px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      flex-shrink: 0;
+    }
+
+    .bench-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .bench-fill {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      background: var(--accent-primary);
+      transition: width 0.3s ease;
+    }
+
+    .bench-fill.winner {
+      background: var(--color-success);
+    }
+
+    .bench-val {
+      width: 60px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      text-align: right;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .bench-val.winner {
+      color: var(--color-success);
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       TAB 7: HISTORY VIEW
+       ========================================================================== */
+    .history-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 8px;
+    }
+
+    .history-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .history-card:hover {
+      border-color: var(--border-medium);
+      transform: translateY(-1px);
+    }
+
+    .history-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-algo-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .history-date {
+      font-size: var(--font-size-label);
+      color: var(--text-dim);
+    }
+
+    .history-metrics-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--font-size-label);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* ==========================================================================
+       COMMAND PALETTE MODAL (⌘K / Ctrl+K)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 80px;
+      animation: fadeInBackdrop 0.15s ease;
+    }
+
+    @keyframes fadeInBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .command-modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg), 0 0 40px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cmd-search-wrap {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cmd-search-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.90rem;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .cmd-list {
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      font-size: 0.76rem;
+      color: var(--text-main);
+      transition: background 0.15s ease;
+    }
+
+    .cmd-item:hover, .cmd-item.selected {
+      background: var(--bg-hover);
+    }
+
+    .cmd-item-shortcut {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      color: var(--text-dim);
+      background: var(--bg-elevated);
+      padding: 1px 5px;
+      border-radius: var(--radius-xs);
+    }
+
+    /* Toast Notification Container */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       IDE STATUS BAR FOOTER
+       ========================================================================== */
+    .status-bar {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--font-size-label);
+      font-weight: 600;
+      color: var(--text-dim);
+      position: sticky;
+      bottom: 0;
+      z-index: 90;
+      height: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .status-bar-left,
+    .status-bar-right {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .status-segment {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 8px;
+      height: 100%;
+      border-right: 1px solid var(--border-subtle);
+      transition: background 0.15s ease, color 0.15s ease;
+      cursor: default;
+      white-space: nowrap;
+    }
+
+    .status-bar-right .status-segment {
+      border-right: none;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .status-segment:hover {
+      background: var(--bg-hover);
+      color: var(--text-muted);
+    }
+
+    .status-segment.primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .status-segment.primary:hover {
+      background: var(--accent-primary-hover);
+      color: #ffffff;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-success);
+      box-shadow: 0 0 6px var(--color-success);
+    }
+
+    .status-dot.idle {
+      background: var(--text-dim);
+      box-shadow: none;
+    }
+
+    /* ==========================================================================
+       GANTT CONTAINER ENHANCEMENT
+       ========================================================================== */
+    .gantt-container {
+      animation: slideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* ==========================================================================
+       BENCHMARK CARD ENHANCEMENT
+       ========================================================================== */
+    .bench-card {
+      animation: slideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .bench-card:hover {
+      border-color: var(--border-medium);
+      box-shadow: var(--shadow-md);
+    }
+
+    .bench-card:nth-child(1) { animation-delay: 0ms; }
+    .bench-card:nth-child(2) { animation-delay: 80ms; }
+    .bench-card:nth-child(3) { animation-delay: 160ms; }
+
+    /* ==========================================================================
+       HISTORY CARD ENHANCEMENT
+       ========================================================================== */
+    .history-card {
+      animation: slideInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+    }
+
+    .history-card:hover {
+      border-color: var(--border-medium);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ==========================================================================
+       MINI GANTT ENHANCEMENTS
+       ========================================================================== */
+    .mini-gantt-row {
+      animation: slideInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: background 0.15s ease;
+    }
+
+    .mini-gantt-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .mini-gantt-row:nth-child(1) { animation-delay: 0ms; }
+    .mini-gantt-row:nth-child(2) { animation-delay: 30ms; }
+    .mini-gantt-row:nth-child(3) { animation-delay: 60ms; }
+    .mini-gantt-row:nth-child(4) { animation-delay: 90ms; }
+    .mini-gantt-row:nth-child(5) { animation-delay: 120ms; }
+    .mini-gantt-row:nth-child(6) { animation-delay: 150ms; }
+    .mini-gantt-row:nth-child(7) { animation-delay: 180ms; }
+
+    /* ==========================================================================
+       PROCESS TABLE ROW ANIMATIONS
+       ========================================================================== */
+    .proc-table tbody tr {
+      animation: slideInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: background 0.15s ease;
+    }
+
+    .proc-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .proc-table tbody tr:nth-child(1) { animation-delay: 0ms; }
+    .proc-table tbody tr:nth-child(2) { animation-delay: 30ms; }
+    .proc-table tbody tr:nth-child(3) { animation-delay: 60ms; }
+    .proc-table tbody tr:nth-child(4) { animation-delay: 90ms; }
+    .proc-table tbody tr:nth-child(5) { animation-delay: 120ms; }
+
+    /* ==========================================================================
+       LANE ITEM ANIMATIONS (HARDWARE COCKPIT)
+       ========================================================================== */
+    .lane-item {
+      animation: slideInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .lane-item:nth-child(1) { animation-delay: 0ms; }
+    .lane-item:nth-child(2) { animation-delay: 40ms; }
+    .lane-item:nth-child(3) { animation-delay: 80ms; }
+    .lane-item:nth-child(4) { animation-delay: 120ms; }
+    .lane-item:nth-child(5) { animation-delay: 160ms; }
+
+    /* ==========================================================================
+       RUN BUTTON SHIMMER ENHANCEMENT
+       ========================================================================== */
+    .btn-run.running {
+      background: linear-gradient(90deg, #4f46e5, #6366f1, #06b6d4, #6366f1, #4f46e5);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    /* ==========================================================================
+       EMPTY STATE DESIGN
+       ========================================================================== */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-dim);
+      gap: 12px;
+    }
+
+    .empty-state-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-medium);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+
+    .empty-state-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .empty-state-desc {
+      font-size: 0.78rem;
+      max-width: 340px;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       FOCUS VISIBLE STATES (ACCESSIBILITY)
+       ========================================================================== */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       SELECTION STYLING
+       ========================================================================== */
+    ::selection {
+      background: rgba(99, 102, 241, 0.3);
+      color: var(--text-main);
+    }
+
+    /* Quiet instrument-panel pass: flatter surfaces, fewer effects, clearer state. */
+    :root {
+      --bg-base: #0b0d0f;
+      --bg-surface: #121619;
+      --bg-elevated: #191e21;
+      --bg-hover: #20272b;
+      --bg-active: #273137;
+      --border-subtle: #293136;
+      --border-medium: #3a454c;
+      --border-focus: rgba(126, 231, 135, 0.7);
+      --border-glow: rgba(126, 231, 135, 0.35);
+      --text-main: #edf2ef;
+      --text-muted: #9daaa4;
+      --text-dim: #68756f;
+      --accent-primary: #7ee787;
+      --accent-primary-hover: #a4f0a9;
+      --accent-primary-subtle: rgba(126, 231, 135, 0.11);
+      --accent-glow: rgba(126, 231, 135, 0.16);
+      --radius-xs: 3px;
+      --radius-sm: 5px;
+      --radius-md: 7px;
+      --radius-lg: 9px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image: none;
+    }
+
+    .app-header {
+      background: var(--bg-surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+
+    .brand-logo {
+      background: var(--accent-primary);
+      color: #0b0d0f;
+      box-shadow: none;
+    }
+
+    .brand-logo::after,
+    .btn-run::before {
+      display: none;
+    }
+
+    .brand-gradient {
+      background: none;
+      -webkit-text-fill-color: currentColor;
+    }
+
+    .brand-badge {
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+    }
+
+    .card,
+    .gantt-container,
+    .tabs-nav {
+      box-shadow: none;
+    }
+
+    .sidebar {
+      gap: 18px;
+      padding-right: 18px;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .sidebar > .card {
+      padding: 0 0 18px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 0;
+      animation: none;
+    }
+
+    .sidebar > .card:first-child {
+      padding: 0 0 16px;
+    }
+
+    .sidebar > .card:last-child {
+      border-bottom: 0;
+    }
+
+    .action-bar {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .algo-info-card,
+    .quantum-card,
+    .proc-table-wrap {
+      border-color: var(--border-subtle);
+    }
+
+    .algo-info-card {
+      background: rgba(126, 231, 135, 0.045);
+    }
+
+    .main-viewport {
+      gap: 14px;
+    }
+
+    .tabs-nav {
+      gap: 14px;
+      padding: 0 0 8px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 0;
+    }
+
+    .tab-item {
+      padding: 4px 2px 8px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+    }
+
+    .tab-item:hover {
+      background: transparent;
+      color: var(--text-main);
+    }
+
+    .tab-item.active {
+      background: transparent;
+      border-color: var(--accent-primary);
+      box-shadow: none;
+    }
+
+    .gantt-container {
+      padding: 4px 0 0;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .gantt-header {
+      padding: 0 2px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .gantt-canvas-wrap {
+      padding-top: 16px;
+    }
+
+    .cockpit-grid {
+      gap: 14px;
+    }
+
+    .playback-station,
+    .hardware-visualizer,
+    .lanes-panel,
+    .kernel-log-card {
+      border-color: var(--border-subtle);
+      border-radius: 6px;
+      box-shadow: none;
+    }
+
+    @media (min-width: 760px) and (max-width: 1200px) {
+      .brand-text h1 {
+        font-size: 1.05rem;
+      }
+
+      .brand-subtitle {
+        font-size: 0.72rem;
+      }
+
+      .section-label {
+        font-size: 0.72rem;
+      }
+
+      .algo-name {
+        font-size: 0.80rem;
+      }
+
+      .algo-tag {
+        font-size: var(--font-size-label);
+      }
+
+      .algo-btn {
+        padding: 7px 8px;
+      }
+
+      .btn-run {
+        min-height: 40px;
+        font-size: 0.86rem;
+      }
+
+      .btn-secondary,
+      .preset-btn {
+        min-height: 32px;
+        font-size: 0.76rem;
+      }
+
+      .tab-item {
+        font-size: 0.78rem;
+      }
+
+      .gantt-title-wrap h2 {
+        font-size: 1.05rem;
+      }
+
+      .gantt-subtitle {
+        font-size: 0.74rem;
+      }
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-medium);
+    }
+
+    .btn-run,
+    .btn-run.running {
+      background: var(--accent-primary);
+      color: #0b0d0f;
+      box-shadow: none;
+      animation: none;
+    }
+
+    .btn-run:hover {
+      background: var(--accent-primary-hover);
+      box-shadow: 0 4px 12px rgba(126, 231, 135, 0.16);
+    }
+
+    .algo-btn.active {
+      background: var(--accent-primary-subtle);
+      border-color: var(--accent-primary);
+      box-shadow: inset 3px 0 0 var(--accent-primary);
+    }
+
+    .algo-btn:hover {
+      transform: translateX(2px);
+    }
+
+    .tab-item.active {
+      color: var(--accent-primary);
+      background: transparent;
+      border-color: var(--accent-primary);
+      box-shadow: none;
+    }
+
+    .tab-item {
+      border-bottom: 2px solid transparent;
+      border-radius: 3px;
+    }
+
+    .gantt-block:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .gantt-playhead {
+      background: var(--accent-primary);
+      box-shadow: none;
+    }
+
+    .telemetry-pill {
+      box-shadow: none;
+    }
+
+    /* Full workspace redesign */
+    :root {
+      --bg-base: #0a0f0d;
+      --bg-surface: #111916;
+      --bg-elevated: #17211c;
+      --bg-hover: #1d2b24;
+      --bg-active: #24352b;
+      --border-subtle: rgba(166, 204, 181, 0.13);
+      --border-medium: rgba(166, 204, 181, 0.25);
+      --text-main: #edf5ef;
+      --text-muted: #9eb0a4;
+      --text-dim: #718177;
+      --accent-primary: #b8f36b;
+      --accent-primary-hover: #d3ff9b;
+      --accent-primary-subtle: rgba(184, 243, 107, 0.12);
+      --accent-glow: rgba(184, 243, 107, 0.18);
+      --radius-xs: 6px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+    }
+
+    body {
+      background:
+        linear-gradient(90deg, rgba(184, 243, 107, 0.025) 1px, transparent 1px),
+        linear-gradient(rgba(184, 243, 107, 0.018) 1px, transparent 1px),
+        var(--bg-base);
+      background-size: 32px 32px;
+    }
+
+    .app-header {
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(10, 15, 13, 0.94);
+    }
+
+    .header-inner {
+      max-width: none;
+      padding: 10px 24px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+    }
+
+    .brand-logo svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.08rem;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+    }
+
+    .telemetry-pill {
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      border-color: var(--border-medium);
+      background: var(--bg-elevated);
+    }
+
+    .sidebar {
+      gap: 24px;
+      padding: 0 24px 0 0;
+      border-right: 1px solid var(--border-medium);
+    }
+
+    .sidebar > .card,
+    .sidebar > .card:first-child {
+      padding: 0 0 22px;
+      border-bottom-color: var(--border-medium);
+    }
+
+    .sidebar > .card:last-child {
+      padding-bottom: 0;
+    }
+
+    .action-bar {
+      gap: 10px;
+    }
+
+    .btn-run {
+      min-height: 48px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      letter-spacing: 0.03em;
+    }
+
+    .action-sub-row {
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      min-height: 38px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+    }
+
+    .section-label {
+      font-size: 0.70rem;
+      letter-spacing: 0.11em;
+      margin-bottom: 10px;
+    }
+
+    .algo-grid {
+      gap: 7px;
+    }
+
+    .algo-btn {
+      min-height: 54px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: rgba(23, 33, 28, 0.72);
+    }
+
+    .algo-name {
+      font-size: 0.78rem;
+    }
+
+    .algo-tag {
+      font-size: var(--font-size-label);
+    }
+
+    .algo-info-card {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.70rem;
+      line-height: 1.45;
+    }
+
+    .quantum-card {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+    }
+
+    .quantum-label {
+      font-size: 0.78rem;
+    }
+
+    .proc-table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      border: 0;
+      background: transparent;
+    }
+
+    .proc-table {
+      border-collapse: separate;
+      border-spacing: 0 7px;
+      margin-top: -7px;
+    }
+
+    .proc-table th {
+      padding: 0 9px 4px;
+      font-size: var(--font-size-label);
+    }
+
+    .proc-table td {
+      padding: 8px 9px;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .proc-table td:first-child {
+      border-left: 1px solid var(--border-subtle);
+      border-radius: 9px 0 0 9px;
+    }
+
+    .proc-table td:last-child {
+      border-right: 1px solid var(--border-subtle);
+      border-radius: 0 9px 9px 0;
+    }
+
+    .proc-input {
+      width: 48px;
+      height: 30px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+    }
+
+    .presets-grid {
+      gap: 7px;
+    }
+
+    .preset-btn {
+      min-height: 34px;
+      border-radius: 7px;
+      font-size: 0.70rem;
+    }
+
+    .main-viewport {
+      gap: 14px;
+    }
+
+    .tabs-nav {
+      gap: 10px;
+      padding-bottom: 8px;
+    }
+
+    .tab-item {
+      gap: 7px;
+      padding-bottom: 10px;
+      font-size: 0.78rem;
+    }
+
+    .gantt-container {
+      min-height: 0;
+    }
+
+    .gantt-header {
+      padding-bottom: 16px;
+    }
+
+    .gantt-title-wrap h2 {
+      font-size: 1.20rem;
+    }
+
+    .gantt-subtitle {
+      max-width: 620px;
+      margin-top: 5px;
+      font-size: 0.76rem;
+      line-height: 1.5;
+    }
+
+    .gantt-tools {
+      gap: 9px;
+    }
+
+    .gantt-canvas-wrap {
+      padding-top: 24px;
+    }
+
+    .gantt-track-row {
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .gantt-track-label {
+      font-size: 0.72rem;
+    }
+
+    .gantt-track-bar {
+      height: 34px;
+      border-radius: 7px;
+    }
+
+    .gantt-track-row.master .gantt-track-bar {
+      height: 42px;
+      border-radius: 8px;
+    }
+
+    .gantt-block {
+      font-size: 0.72rem;
+    }
+
+    .gantt-block .block-dur {
+      font-size: 0.64rem;
+    }
+
+    .cpu-socket-card,
+    .pipeline-card,
+    .terminated-card,
+    .lanes-panel,
+    .kernel-log-card,
+    .playback-station {
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(17, 25, 22, 0.82);
+      border-color: var(--border-medium);
+    }
+
+    .cpu-chip-diagram {
+      height: 110px;
+      border-radius: 10px;
+    }
+
+    .lane-item {
+      min-height: 56px;
+      grid-template-columns: 38px minmax(170px, 190px) minmax(0, 1fr) 104px;
+      padding: 9px 12px;
+      border-radius: 9px;
+    }
+
+    .lane-avatar {
+      width: 32px;
+      height: 32px;
+    }
+
+    .metrics-summary-grid {
+      gap: 12px;
+    }
+
+    .kpi-card,
+    .data-table-card,
+    .analysis-card,
+    .benchmark-card,
+    .history-card {
+      border-radius: 12px;
+      padding: 16px;
+      background: rgba(17, 25, 22, 0.82);
+      border-color: var(--border-medium);
+      box-shadow: none;
+    }
+
+    .status-bar {
+      height: 30px;
+      padding: 0 18px;
+      background: #080c0a;
+      border-top-color: var(--border-medium);
+    }
+
+    /* Desktop keeps one scroll area for the sidebar and active workspace. */
+    .app-container,
+    .sidebar,
+    .main-viewport,
+    .tab-pane,
+    .tab-pane.active {
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .app-container {
+      grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .sidebar {
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .main-viewport {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .tab-pane.active {
+      overflow: auto;
+      padding: 0;
+      animation: none;
+    }
+
+    .gantt-container {
+      height: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      animation: none;
+      transform: none;
+    }
+
+    .card,
+    .kpi-card,
+    .data-table-card,
+    .analysis-card,
+    .bench-card,
+    .history-card,
+    .lane-item {
+      animation: none;
+      transform: none;
+    }
+
+    .gantt-header,
+    .gantt-legend {
+      flex-shrink: 0;
+    }
+
+    .gantt-canvas-wrap {
+      min-height: 0;
+    }
+
+    .cockpit-grid,
+    .metrics-summary-grid,
+    .data-table-card,
+    .analysis-card,
+    .benchmark-card,
+    .history-card {
+      min-width: 0;
+    }
+
+    .hardware-visualizer > *,
+    .cockpit-grid > *,
+    .metrics-summary-grid > * {
+      min-width: 0;
+    }
+
+    @media (max-width: 1100px) {
+      html {
+        height: auto;
+      }
+
+      body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .app-container {
+        flex: 0 0 auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(70dvh, auto);
+        overflow: visible;
+        padding: 16px;
+      }
+
+      .sidebar {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        padding: 0 0 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-medium);
+      }
+
+      .main-viewport {
+        height: auto;
+        min-height: 70dvh;
+        overflow: visible;
+      }
+
+      .tab-pane.active {
+        flex: 0 0 auto;
+        overflow: visible;
+      }
+
+      .gantt-container {
+        min-height: 52dvh;
+        overflow: visible;
+      }
+
+      .gantt-canvas-wrap {
+        flex: 0 0 auto;
+        min-height: 250px;
+        overflow-x: auto;
+        overflow-y: visible;
+      }
+
+      .gantt-tracks {
+        width: 100%;
+        min-width: 100%;
+      }
+
+    }
+
+    @media (max-width: 760px) {
+      .header-inner {
+        gap: 8px;
+        padding: 8px 12px;
+      }
+
+      .brand-section {
+        min-width: 0;
+        gap: 8px;
+      }
+
+      .brand-text {
+        min-width: 0;
+      }
+
+      .brand-text h1 {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .brand-subtitle,
+      .header-actions .btn-header-action:not(:first-child) {
+        display: none;
+      }
+
+      .header-actions {
+        flex: 0 0 auto;
+        gap: 4px;
+      }
+
+      .app-container {
+        gap: 14px;
+        padding: 12px;
+      }
+
+      .sidebar {
+        gap: 14px;
+      }
+
+      .main-viewport {
+        min-height: 70dvh;
+        gap: 10px;
+      }
+
+      .tabs-nav {
+        gap: 8px;
+        margin-right: -12px;
+        padding-right: 12px;
+      }
+
+      .tab-pane.active {
+        min-height: 0;
+      }
+
+      .gantt-container {
+        min-height: 0;
+      }
+
+      .gantt-header {
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .gantt-title-wrap {
+        min-width: 0;
+      }
+
+      .gantt-tools {
+        flex: 0 0 auto;
+      }
+
+      .gantt-canvas-wrap {
+        min-height: 200px;
+      }
+
+      .gantt-track-row {
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .gantt-ruler {
+        grid-template-columns: 56px minmax(0, 1fr);
+        column-gap: 8px;
+      }
+
+      .hardware-visualizer {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .metrics-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .lane-item {
+        grid-template-columns: 32px minmax(0, 1fr) auto;
+      }
+
+      .lane-progress {
+        grid-column: 2 / 4;
+      }
+
+      .status-bar,
+      .status-bar-left,
+      .status-bar-right {
+        height: auto;
+        flex-wrap: wrap;
+      }
+
+      .status-bar {
+        min-height: 30px;
+        gap: 4px 10px;
+        padding: 5px 10px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .app-container {
+        padding: 10px;
+      }
+
+      .header-actions .theme-toggle-btn {
+        display: none;
+      }
+
+      .status-bar-right .status-segment:last-child {
+        display: none;
+      }
+
+      .metrics-summary-grid {
+        gap: 8px;
+      }
+
+      .kpi-card,
+      .data-table-card,
+      .analysis-card,
+      .benchmark-card,
+      .history-card {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP HEADER
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-section">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>
+            <span class="brand-gradient">IntelliSched</span>
+            <span class="brand-badge">CPU LAB</span>
+          </h1>
+          <div class="brand-subtitle">Explore how scheduling decisions shape time</div>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Pill -->
+      <div class="telemetry-pill">
+        <span class="pulse-dot"></span>
+        <span id="telemetry-status-text">Ready · Round Robin (q=2)</span>
+      </div>
+
+      <div class="header-actions">
+        <!-- Command Palette Trigger -->
+        <button class="btn-header-action" onclick="openCommandPalette()" title="Open Quick Command Palette (Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;">⌘K</span>
+        </button>
+
+        <!-- Randomize Workload -->
+        <button class="btn-header-action" onclick="generateRandomWorkload(5)" title="Generate random 5-process workload">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><circle cx="15.5" cy="15.5" r="1.5"></circle></svg>
+          Randomize
+        </button>
+
+        <!-- Export Dropdown / Actions -->
+        <button class="btn-header-action" onclick="exportData('csv')" title="Export timing dataset as CSV">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          CSV
+        </button>
+
+        <button class="btn-header-action" onclick="exportData('json')" title="Export full state as JSON">
+          JSON
+        </button>
+
+        <!-- Audio Sound Effects Toggle -->
+        <button class="theme-toggle-btn" id="sfx-btn" onclick="toggleAudioSFX()" title="Toggle Web Audio Sound Effects">
+          🔊
+        </button>
+
+        <!-- Dark/Light Theme Toggle -->
+        <button class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       APP CONTAINER
+       ======================================================================== -->
+  <div class="app-container">
+
+    <!-- ======================================================================
+         SIDEBAR: CONTROLS & ALGORITHM STUDIO
+         ====================================================================== -->
+    <aside class="sidebar">
+
+      <!-- Action Card -->
+      <div class="card action-bar">
+        <button class="btn-run" onclick="triggerSimulationWithAudio()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span>RUN SIMULATION</span>
+          <span class="btn-run-kbd">Enter</span>
+        </button>
+        <div class="action-sub-row">
+          <button class="btn-secondary" onclick="addProcess()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Add Process
+          </button>
+          <button class="btn-secondary" onclick="resetDefaults()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            Reset Default
+          </button>
+        </div>
+      </div>
+
+      <!-- Scheduling Algorithm Picker -->
+      <div class="card">
+        <div class="section-label">
+          <span>Scheduling Algorithm</span>
+          <span style="font-size: var(--font-size-label); color: var(--accent-primary);">7 Algorithms</span>
+        </div>
+
+        <div class="algo-grid">
+          <!-- 1. FCFS -->
+          <div class="algo-btn" id="btn-algo-fcfs" onclick="selectAlgorithm('fcfs')">
+            <div class="algo-name-row">
+              <span class="algo-name">FCFS</span>
+              <svg class="algo-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div class="algo-tag">Non-Preemptive</div>
+          </div>
+
+          <!-- 2. SJF -->
+          <div class="algo-btn" id="btn-algo-sjf" onclick="selectAlgorithm('sjf')">
+            <div class="algo-name-row">
+              <span class="algo-name">SJF</span>
+              <svg class="algo-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div class="algo-tag">Non-Preemptive</div>
+          </div>
+
+          <!-- 3. SRTF -->
+          <div class="algo-btn" id="btn-algo-srtf" onclick="selectAlgorithm('srtf')">
+            <div class="algo-name-row">
+              <span class="algo-name">SRTF</span>
+              <svg class="algo-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div class="algo-tag">Preemptive SJF</div>
+          </div>
+
+          <!-- 4. Round Robin -->
+          <div class="algo-btn active" id="btn-algo-rr" onclick="selectAlgorithm('rr')">
+            <div class="algo-name-row">
+              <span class="algo-name">Round Robin</span>
+              <svg class="algo-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div class="algo-tag">Time-Shared</div>
+          </div>
+
+          <!-- 5. Priority -->
+          <div class="algo-btn" id="btn-algo-priority" onclick="selectAlgorithm('priority')">
+            <div class="algo-name-row">
+              <span class="algo-name">Priority</span>
+              <svg class="algo-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div class="algo-tag">Non-Preemptive</div>
+          </div>
+
+          <!-- 6. Preemptive Priority -->
+          <div class="algo-btn" id="btn-algo-pp" onclick="selectAlgorithm('pp')">
+            <div class="algo-name-row">
+              <span class="algo-name">Preempt. Priority</span>
+              <svg class="algo-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div class="algo-tag">Preemptive</div>
+          </div>
+
+          <!-- 7. MLFQ -->
+          <div class="algo-btn full-width" id="btn-algo-mlfq" onclick="selectAlgorithm('mlfq')">
+            <div class="algo-name-row">
+              <span class="algo-name">MLFQ — Multi-Level Feedback Queue</span>
+              <svg class="algo-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div class="algo-tag" style="color: var(--color-success);">Adaptive 3-Queue Kernel Architecture</div>
+          </div>
+        </div>
+
+        <!-- Algorithm Description Box -->
+        <div class="algo-info-card" id="algo-info-box">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Quantum Parameter Input (Visible for RR & MLFQ) -->
+        <div class="quantum-card" id="quantum-field-wrap">
+          <div>
+            <div class="quantum-label">Time Quantum (q)</div>
+            <div style="font-size: 0.7rem; color: var(--text-dim);">Slice duration per scheduling tick</div>
+          </div>
+          <div class="quantum-input-wrap">
+            <input type="number" id="input-quantum" class="quantum-input" min="1" max="50" value="2" onchange="runSimulation()" />
+            <span style="font-size: 0.75rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">ms</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Process Workload Manager -->
+      <div class="card">
+        <div class="section-label">
+          <span>Process Workload (<span id="proc-count-badge">5</span>)</span>
+          <button class="btn-secondary" id="btn-toggle-priority" style="padding: 3px 8px; font-size: 0.7rem;" onclick="togglePriorityCol()">
+            Priority: Hidden
+          </button>
+        </div>
+
+        <div class="proc-table-wrap">
+          <table class="proc-table">
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>Arrival</th>
+                <th>Burst</th>
+                <th id="th-priority" style="display: none;">Priority</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="proc-table-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Workload Scenario Presets -->
+        <div style="margin-top: 14px;">
+          <div class="section-label" style="margin-bottom: 6px;">
+            <span>Workload Presets</span>
+          </div>
+          <div class="presets-grid">
+            <button class="preset-btn" onclick="loadPreset('basic')" title="5 processes with balanced arrival and burst times">Standard (5P)</button>
+            <button class="preset-btn" onclick="loadPreset('convoy')" title="1 massive burst job followed by tiny jobs (FCFS bottleneck)">Convoy Trap</button>
+            <button class="preset-btn" onclick="loadPreset('starve')" title="Continuous short arrivals starve long jobs in SJF">Starvation Test</button>
+            <button class="preset-btn" onclick="loadPreset('mix')" title="High variance of burst times & arrival staggered">Burst Mix</button>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ======================================================================
+         MAIN CONTENT VIEWPORT
+         ====================================================================== -->
+    <main class="main-viewport">
+      <div id="schedule-error" role="alert" aria-live="assertive" hidden
+           style="padding: 10px 14px; margin-bottom: 12px; border: 1px solid var(--color-danger); border-radius: var(--radius-sm); color: var(--color-danger);">
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="tabs-nav" role="tablist" aria-label="Simulator workspaces">
+        <div class="tab-item active" id="tab-gantt" role="tab" aria-controls="pane-gantt" aria-selected="true" tabindex="0" onclick="switchTab('gantt', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="8" y1="9" x2="16" y2="9"></line><line x1="8" y1="15" x2="12" y2="15"></line></svg>
+          Gantt Chart
+        </div>
+        <div class="tab-item" id="tab-live" role="tab" aria-controls="pane-live" aria-selected="false" tabindex="-1" onclick="switchTab('live', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Hardware Simulator
+        </div>
+        <div class="tab-item" id="tab-metrics" role="tab" aria-controls="pane-metrics" aria-selected="false" tabindex="-1" onclick="switchTab('metrics', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Metrics & KPIs
+        </div>
+        <div class="tab-item" id="tab-table" role="tab" aria-controls="pane-table" aria-selected="false" tabindex="-1" onclick="switchTab('table', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          Process Table
+        </div>
+        <div class="tab-item" id="tab-analysis" role="tab" aria-controls="pane-analysis" aria-selected="false" tabindex="-1" onclick="switchTab('analysis', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          System Analysis
+        </div>
+        <div class="tab-item" id="tab-compare" role="tab" aria-controls="pane-compare" aria-selected="false" tabindex="-1" onclick="switchTab('compare', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="4"></line><line x1="12" y1="20" x2="12" y2="12"></line></svg>
+          Compare All
+        </div>
+        <div class="tab-item" id="tab-history" role="tab" aria-controls="pane-history" aria-selected="false" tabindex="-1" onclick="switchTab('history', this)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          History <span class="tab-badge" id="history-count-badge">0</span>
+        </div>
+      </nav>
+
+      <!-- ====================================================================
+           TAB 1: GANTT CHART
+           ==================================================================== -->
+      <section class="tab-pane active" id="pane-gantt" role="tabpanel" aria-labelledby="tab-gantt" tabindex="0">
+        <div class="gantt-container" id="gantt-main-card">
+          <div class="gantt-header">
+            <div class="gantt-title-wrap">
+              <h2 id="gantt-title">Execution Timeline — Round Robin</h2>
+              <div class="gantt-subtitle">Hover a slice for timing details. Use the live view to step through each decision.</div>
+            </div>
+
+            <div class="gantt-tools">
+              <div class="zoom-btn-group">
+                <button class="btn-zoom" onclick="adjustGanttZoom(0.8)">−</button>
+                <button class="btn-zoom" onclick="adjustGanttZoom(1.0)">100%</button>
+                <button class="btn-zoom" onclick="adjustGanttZoom(1.25)">+</button>
+              </div>
+
+              <span class="telemetry-pill" id="gantt-total-time-pill" style="font-family: 'JetBrains Mono', monospace;">
+                Total Time: 0ms
+              </span>
+
+              <button class="btn-header-action" onclick="exportGanttSVG()" title="Export timeline graphic as standalone SVG">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                SVG
+              </button>
+            </div>
+          </div>
+
+          <div class="gantt-canvas-wrap" id="gantt-canvas-container">
+            <!-- Dynamic playhead/crosshair -->
+            <div class="gantt-playhead" id="gantt-playhead-line">
+              <span class="gantt-playhead-badge" id="gantt-playhead-val">0ms</span>
+            </div>
+
+            <div class="gantt-tracks" id="gantt-tracks">
+              <!-- Rendered via JavaScript -->
+            </div>
+            <div class="gantt-ruler" id="gantt-ruler">
+              <div aria-hidden="true"></div>
+              <div class="gantt-ruler-axis" id="gantt-ruler-axis"></div>
+            </div>
+          </div>
+
+          <div class="gantt-legend" id="gantt-legend">
+            <!-- Legend items -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 2: LIVE SIMULATION (HARDWARE COCKPIT)
+           ==================================================================== -->
+      <section class="tab-pane" id="pane-live" role="tabpanel" aria-labelledby="tab-live" tabindex="0">
+        <div class="cockpit-grid">
+
+          <!-- Playback Cockpit Toolbar -->
+          <div class="playback-station">
+            <div class="playback-btn-group">
+              <button class="btn-play-action primary" id="btn-playback-toggle" onclick="toggleLivePlay()">
+                <span>▶ Play</span>
+              </button>
+              <button class="btn-play-action" onclick="stepLiveFwd()">
+                <span>Step +1ms</span>
+              </button>
+              <button class="btn-play-action" onclick="stepLiveBack()">
+                <span>Step −1ms</span>
+              </button>
+              <button class="btn-play-action" onclick="resetLiveSim()">
+                <span>↺ Reset</span>
+              </button>
+            </div>
+
+            <!-- Digital Clock Readout -->
+            <div class="digital-clock-panel">
+              <span class="digital-clock-label">Sim Time</span>
+              <span class="digital-clock-num" id="live-clock">0</span>
+              <span class="digital-clock-unit">ms</span>
+            </div>
+
+            <!-- Scrubber & Speed Controls -->
+            <div class="speed-scrubber-wrap">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 0.75rem; color: var(--text-dim); font-weight: 600;">Scrub:</span>
+                <input type="range" class="scrubber-slider" id="live-scrubber" min="0" max="100" value="0" oninput="scrubLiveSim(this.value)" />
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 0.75rem; color: var(--text-dim); font-weight: 600;">Speed:</span>
+                <input type="range" class="speed-slider" id="live-speed" min="20" max="250" value="80" step="10" oninput="setLiveSpeed(this.value)" />
+                <span id="live-speed-label" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; color: var(--text-main);">1.0×</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hardware Visualizer (CPU Socket & Pipeline) -->
+          <div class="hardware-visualizer">
+
+            <!-- 1. CPU Core Socket -->
+            <div class="cpu-socket-card">
+              <div class="section-label">
+                <span>CPU Core</span>
+                <span class="telemetry-pill" id="cpu-core-badge" style="padding: 2px 8px; font-size: var(--font-size-label);">IDLE</span>
+              </div>
+
+              <div class="cpu-chip-diagram">
+                <div class="chip-pins"></div>
+                <div class="chip-pins right"></div>
+                <div class="chip-active-proc" id="chip-active-text">IDLE</div>
+                <div class="chip-status-text" id="chip-status-sub">CPU is idle</div>
+              </div>
+
+              <div style="font-size: 0.72rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+                <span>Time in slice: <strong id="chip-slice-elapsed" style="color:var(--text-main); font-family: 'JetBrains Mono', monospace;">0 ms</strong></span>
+                <span>Preemptions: <strong id="chip-preempt-count" style="color:var(--text-main); font-family: 'JetBrains Mono', monospace;">0</strong></span>
+              </div>
+            </div>
+
+            <!-- 2. Processes waiting for CPU time -->
+            <div class="pipeline-card">
+              <div class="section-label">
+                <span>Ready Processes</span>
+                <span id="queue-length-badge" style="font-size: 0.7rem; color: var(--text-dim);">0 processes ready</span>
+              </div>
+
+              <div class="ready-queue-track" id="live-ready-queue">
+                <!-- Injected via JS -->
+              </div>
+
+              <div style="font-size: 0.72rem; color: var(--text-dim);">
+                Next scheduled process: <strong id="next-dispatch-proc" style="color: var(--accent-primary);">No further process</strong>
+              </div>
+            </div>
+
+            <!-- 3. Completed Registry -->
+            <div class="terminated-card">
+              <div class="section-label">
+                <span>Completed</span>
+                <span id="completed-count-badge" style="font-size: var(--font-size-label); color: var(--color-success); white-space: nowrap;">0 done</span>
+              </div>
+
+              <div class="terminated-list" id="live-terminated-list">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Process Execution Lanes -->
+          <div class="lanes-panel">
+            <div class="section-label">
+              <span>Process Progress</span>
+              <span style="font-size: 0.72rem; color: var(--text-dim);">Execution progress and status</span>
+            </div>
+            <div class="lanes-list" id="live-lanes-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Simulation event log -->
+          <div class="kernel-log-card">
+            <div class="section-label">
+              <span>Simulation Events</span>
+              <button class="btn-secondary" style="font-size: var(--font-size-label); padding: 2px 6px;" onclick="clearKernelLog()">Clear</button>
+            </div>
+            <div class="kernel-log-box" id="kernel-log-box">
+              <div class="kernel-log-line">
+                <span class="log-ts">[00:00.00]</span>
+                <span class="log-msg">Simulation ready. Press Play to start.</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 3: METRICS & KPIS
+           ==================================================================== -->
+      <section class="tab-pane" id="pane-metrics" role="tabpanel" aria-labelledby="tab-metrics" tabindex="0">
+        <div class="metrics-summary-grid" id="metrics-summary-grid">
+          <!-- Filled via JS -->
+        </div>
+
+        <div class="bar-chart-card">
+          <div class="proc-chart-heading">
+            <span class="proc-chart-title">Per-Process Turnaround Time &amp; Waiting Time Breakdown</span>
+            <span class="proc-chart-formula">TAT = Completion − Arrival · WT = TAT − Burst</span>
+          </div>
+          <div class="proc-chart-legend" role="group" aria-label="Chart legend">
+            <span class="proc-chart-legend-item">
+              <span class="proc-chart-swatch" aria-hidden="true"></span>
+              Turnaround time
+            </span>
+            <span class="proc-chart-legend-item">
+              <span class="proc-chart-swatch waiting" aria-hidden="true"></span>
+              Waiting time
+            </span>
+          </div>
+          <div class="proc-chart-scale" id="metrics-chart-scale" aria-hidden="true"></div>
+          <div id="metrics-bar-list" role="list" aria-label="Per-process scheduling metrics">
+            <!-- Filled via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 4: PROCESS TABLE
+           ==================================================================== -->
+      <section class="tab-pane" id="pane-table" role="tabpanel" aria-labelledby="tab-table" tabindex="0">
+        <div class="data-table-card">
+          <div class="table-toolbar">
+            <div>
+              <h3 style="font-size: 0.95rem; font-weight: 700;">Detailed Process Execution Log</h3>
+              <div style="font-size: 0.74rem; color: var(--text-muted);">Exact millisecond timing breakdown for every process in the current workload</div>
+            </div>
+            <button class="btn-header-action" onclick="exportData('csv')">
+              Download CSV
+            </button>
+          </div>
+
+          <div class="data-table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PID</th>
+                  <th>Arrival (AT)</th>
+                  <th>Burst (BT)</th>
+                  <th>Priority</th>
+                  <th>Start (ST)</th>
+                  <th>Completion (CT)</th>
+                  <th>Turnaround (TAT)</th>
+                  <th>Waiting (WT)</th>
+                  <th>Response (RT)</th>
+                </tr>
+              </thead>
+              <tbody id="result-table-body">
+                <!-- Filled via JS -->
+              </tbody>
+              <tfoot id="result-table-foot">
+                <!-- Averages -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 5: SYSTEM ANALYSIS & RECOMMENDATIONS
+           ==================================================================== -->
+      <section class="tab-pane" id="pane-analysis" role="tabpanel" aria-labelledby="tab-analysis" tabindex="0">
+        <div class="analysis-grid" id="analysis-grid">
+          <!-- Injected via JS -->
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 6: BENCHMARK (COMPARE ALL)
+           ==================================================================== -->
+      <section class="tab-pane" id="pane-compare" role="tabpanel" aria-labelledby="tab-compare" tabindex="0">
+        <div class="compare-container">
+          <div style="font-size: 0.82rem; color: var(--text-muted);">
+            Simultaneous comparative evaluation of all 7 algorithms executed on the current workload dataset.
+          </div>
+
+          <!-- Stacked Mini Gantt Timelines -->
+          <div class="mini-gantts-card">
+            <div class="section-label">
+              <span>Simultaneous Multi-Algorithm Timeline Comparison</span>
+              <span style="font-size: 0.72rem; color: var(--text-dim);">Visual execution comparison on identical workload</span>
+            </div>
+            <div class="mini-gantt-stack" id="mini-gantt-stack">
+              <!-- Filled via JS -->
+            </div>
+          </div>
+
+          <!-- Scorecards -->
+          <div class="benchmark-grid" id="benchmark-grid">
+            <!-- Benchmark cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 7: HISTORY
+           ==================================================================== -->
+      <section class="tab-pane" id="pane-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0">
+        <div class="history-toolbar">
+          <div>
+            <h3 style="font-size: 0.95rem; font-weight: 700;">Session Execution History</h3>
+            <div style="font-size: 0.74rem; color: var(--text-muted);">Saved execution snapshots persisted locally</div>
+          </div>
+          <button class="btn-secondary" onclick="clearHistory()">Clear History</button>
+        </div>
+        <div class="history-grid" id="history-grid">
+          <!-- Historical cards -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       COMMAND PALETTE MODAL (Ctrl+K / ⌘K)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="cmd-palette-backdrop" onclick="closeCommandPalette(event)">
+    <div class="command-modal" onclick="event.stopPropagation()">
+      <div class="cmd-search-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" class="cmd-search-input" id="cmd-palette-input" placeholder="Type an algorithm or command (e.g. 'Round Robin', 'Convoy', 'CSV')..." oninput="filterCommandPalette(this.value)" />
+      </div>
+      <div class="cmd-list" id="cmd-palette-list">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Gantt Tooltip -->
+  <div id="gantt-tooltip"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- ========================================================================
+       IDE STATUS BAR FOOTER
+       ======================================================================== -->
+  <footer class="status-bar" id="status-bar">
+    <div class="status-bar-left">
+      <div class="status-segment primary" id="sb-algo-badge">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg>
+        <span id="sb-algo-text">Round Robin</span>
+      </div>
+      <div class="status-segment">
+        <span class="status-dot" id="sb-status-dot"></span>
+        <span id="sb-status-label">Ready</span>
+      </div>
+      <div class="status-segment" id="sb-procs-seg">
+        <span>Processes:</span>
+        <strong id="sb-proc-count" style="color: var(--text-main);">5</strong>
+      </div>
+      <div class="status-segment" id="sb-cpu-seg">
+        <span>CPU:</span>
+        <strong id="sb-cpu-val" style="color: var(--color-success);">100%</strong>
+      </div>
+      <div class="status-segment" id="sb-span-seg">
+        <span>Span:</span>
+        <strong id="sb-span-val" style="color: var(--text-main);">0ms</strong>
+      </div>
+    </div>
+    <div class="status-bar-right">
+      <div class="status-segment" title="Toggle Dark/Light Mode" style="cursor: pointer;" onclick="toggleTheme()">
+        <span id="sb-theme-icon">🌙</span>
+        <span id="sb-theme-label">Dark</span>
+      </div>
+      <div class="status-segment" title="Open Command Palette" style="cursor: pointer;" onclick="openCommandPalette()">
+        <span style="font-family: 'JetBrains Mono', monospace;">Ctrl+K</span>
+      </div>
+      <div class="status-segment">
+        <span>IntelliSched Pro</span>
+        <span style="color: var(--accent-primary); font-family: 'JetBrains Mono', monospace;">v2.5</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC & SCHEDULERS (PURE ES6 ENGINE)
+       ======================================================================== -->
+  <script>
+    /* ==========================================================================
+       GLOBAL STATE & CONFIGURATION
+       ========================================================================== */
+    let currentAlgorithm = 'rr';
+    let processCounter = 1;
+    let processes = [];
+    let showPriorityColumn = false;
+    let activeSimulationResult = null;
+    const GANTT_TICK_INTERVAL = 2;
+    const MIN_GANTT_TICK_SPACING = 36;
+    let ganttZoomLevel = 1.0;
+    let audioEnabled = true;
+    let scheduleRequestId = 0;
+    let comparisonRequestId = 0;
+
+    // Curated Process Palette
+    const PALETTE = [
+      '#10b981', // Emerald
+      '#3b82f6', // Electric Blue
+      '#8b5cf6', // Violet
+      '#f59e0b', // Amber
+      '#ec4899', // Pink
+      '#06b6d4', // Cyan
+      '#f97316', // Coral
+      '#14b8a6', // Teal
+      '#a855f7', // Purple
+      '#ef4444'  // Crimson
+    ];
+
+    const ALGO_METADATA = {
+      fcfs: {
+        name: 'First Come First Serve',
+        type: 'Non-Preemptive',
+        complexity: 'O(n log n)',
+        preemptive: false,
+        desc: 'Processes execute strictly in the order they arrive in the ready queue. Simple and starvation-free, but susceptible to high average wait time caused by the convoy effect when long burst jobs arrive early.'
+      },
+      sjf: {
+        name: 'Shortest Job First',
+        type: 'Non-Preemptive',
+        complexity: 'O(n²)',
+        preemptive: false,
+        desc: 'Selects the ready process with the smallest CPU burst time. Mathematically optimal in minimizing average waiting time, but can cause starvation for longer jobs if short bursts arrive continuously.'
+      },
+      srtf: {
+        name: 'Shortest Remaining Time First',
+        type: 'Preemptive',
+        complexity: 'O(n²)',
+        preemptive: true,
+        desc: 'Preemptive variant of SJF. If a newly arrived process requires less remaining burst time than the currently running process, the CPU preempts and switches immediately.'
+      },
+      rr: {
+        name: 'Round Robin',
+        type: 'Preemptive (Time-Shared)',
+        complexity: 'O(n · T/q)',
+        preemptive: true,
+        desc: 'Each process is allocated a fixed time quantum (q). When the quantum expires, the process is preempted and rotated to the tail of the ready queue. Fair, interactive, and eliminates starvation.'
+      },
+      priority: {
+        name: 'Priority Scheduling',
+        type: 'Non-Preemptive',
+        complexity: 'O(n²)',
+        preemptive: false,
+        desc: 'Processes are scheduled based on explicit priority values (convention: lower number = higher urgency). Can cause indefinite blocking (starvation) of low-priority processes unless aging is applied.'
+      },
+      pp: {
+        name: 'Preemptive Priority',
+        type: 'Preemptive',
+        complexity: 'O(n²)',
+        preemptive: true,
+        desc: 'Immediate preemption occurs whenever a new process with higher priority (lower numerical rank) arrives in the ready queue.'
+      },
+      mlfq: {
+        name: 'Multi-Level Feedback Queue',
+        type: 'Adaptive Multi-Queue',
+        complexity: 'O(n log n)',
+        preemptive: true,
+        desc: 'Uses three queues with fixed Round Robin quantums: Q0 uses 2, Q1 uses 4, and Q2 uses 8. A process moves down a queue after using its full quantum. New arrivals start in Q0 and can preempt work in a lower queue.'
+      }
+    };
+
+    async function requestSchedule(algorithm, processList, quantum) {
+      let response;
+      try {
+        response = await fetch('/api/schedule', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            algorithm,
+            processes: processList.map(process => ({
+              pid: process.id,
+              arrival_time: process.at,
+              burst_time: process.bt,
+              priority: process.pr
+            })),
+            quantum
+          })
+        });
+      } catch (error) {
+        if (error instanceof TypeError) {
+          throw new Error(
+            'Could not reach the scheduler API. Start Flask and open this page from its address (for example, http://127.0.0.1:5000/).'
+          );
+        }
+        throw error;
+      }
+
+      let data;
+      try {
+        data = await response.json();
+      } catch (error) {
+        throw new Error('The scheduler API returned an invalid response.');
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || `The scheduler API returned HTTP ${response.status}.`);
+      }
+
+      return data;
+    }
+
+    function buildDisplayData(scheduleData, processList) {
+      const processResults = {};
+      const ganttLog = scheduleData.gantt_log.map(segment => ({
+        id: segment.pid === null ? -1 : segment.pid,
+        start: segment.start_time,
+        end: segment.end_time
+      }));
+
+      processList.forEach(process => {
+        const firstSegment = scheduleData.gantt_log.find(
+          segment => segment.pid === process.id
+        );
+        const apiResult = scheduleData.results[process.id];
+        processResults[process.id] = {
+          ct: apiResult.completion_time,
+          tat: apiResult.turnaround_time,
+          wt: apiResult.waiting_time,
+          st: firstSegment ? firstSegment.start_time : 0,
+          rt: firstSegment ? firstSegment.start_time - process.at : 0
+        };
+      });
+
+      const responseTimes = processList.map(process => processResults[process.id].rt);
+      const completionTimes = processList.map(
+        process => processResults[process.id].ct
+      );
+      const totalBurstTime = processList.reduce(
+        (sum, process) => sum + process.bt,
+        0
+      );
+      return {
+        result: {
+          log: ganttLog,
+          res: processResults
+        },
+        metrics: {
+          avgWT: scheduleData.metrics.average_waiting_time.toFixed(2),
+          avgTAT: scheduleData.metrics.average_turnaround_time.toFixed(2),
+          avgRT: (
+            responseTimes.reduce((sum, value) => sum + value, 0) /
+            responseTimes.length
+          ).toFixed(2),
+          cpu: scheduleData.metrics.cpu_utilization.toFixed(1),
+          throughput: scheduleData.metrics.throughput.toFixed(3),
+          maxCT: Math.max(...completionTimes, 0),
+          totalBT: totalBurstTime
+        }
+      };
+    }
+
+    function showScheduleError(message) {
+      const errorMessage = document.getElementById('schedule-error');
+      errorMessage.textContent = message;
+      errorMessage.hidden = false;
+    }
+
+    function clearScheduleError() {
+      const errorMessage = document.getElementById('schedule-error');
+      errorMessage.textContent = '';
+      errorMessage.hidden = true;
+    }
+
+    function validateScheduleInput(processList, algorithm, quantum) {
+      const supportedAlgorithms = ['fcfs', 'sjf', 'srtf', 'rr', 'priority', 'pp', 'mlfq'];
+      if (!supportedAlgorithms.includes(algorithm)) {
+        return 'Select a supported scheduling algorithm.';
+      }
+      if (!Array.isArray(processList) || processList.length === 0) {
+        return 'Add at least one process before running the schedule.';
+      }
+
+      const processIds = new Set();
+      for (let index = 0; index < processList.length; index++) {
+        const process = processList[index];
+        if (!Number.isInteger(process.id) || processIds.has(process.id)) {
+          return `Process ${index + 1} must have a unique integer PID.`;
+        }
+        processIds.add(process.id);
+
+        if (!Number.isInteger(process.at) || process.at < 0) {
+          return `Process ${process.id} arrival time must be a non-negative integer.`;
+        }
+        if (!Number.isInteger(process.bt) || process.bt < 1) {
+          return `Process ${process.id} burst time must be an integer of at least 1.`;
+        }
+        if (!Number.isInteger(process.pr)) {
+          return `Process ${process.id} priority must be an integer.`;
+        }
+      }
+
+      if (!Number.isInteger(quantum) || quantum < 1) {
+        return 'Time quantum must be an integer of at least 1.';
+      }
+      return null;
+    }
+
+    /* ==========================================================================
+       WEB AUDIO SYNTHESIZER (MICRO-SFX)
+       ========================================================================== */
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', duration = 0.08, gain = 0.08) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(gain, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function toggleAudioSFX() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('sfx-btn').textContent = audioEnabled ? '🔊' : '🔇';
+      showToast(`Audio Sound Effects ${audioEnabled ? 'Enabled' : 'Muted'}`, 'info');
+      if (audioEnabled) playTone(540, 'sine', 0.1);
+    }
+
+    function triggerSimulationWithAudio() {
+      playTone(440, 'triangle', 0.12, 0.1);
+      setTimeout(() => playTone(660, 'sine', 0.15, 0.1), 80);
+      runSimulation();
+    }
+
+    /* ==========================================================================
+       UI INTERACTIONS & WORKLOAD MANAGER
+       ========================================================================== */
+    function getProcessColor(pid) {
+      const idx = processes.findIndex(p => p.id === pid);
+      return idx >= 0 ? PALETTE[idx % PALETTE.length] : '#94a3b8';
+    }
+
+    function selectAlgorithm(key) {
+      currentAlgorithm = key;
+      document.querySelectorAll('.algo-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      const activeBtn = document.getElementById('btn-algo-' + key);
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.setAttribute('aria-pressed', 'true');
+      }
+
+      const meta = ALGO_METADATA[key] || ALGO_METADATA.fcfs;
+      document.getElementById('algo-info-box').innerHTML = `
+        ${meta.desc}
+        <div class="algo-info-meta">
+          <span>Complexity: <strong>${meta.complexity}</strong></span>
+          <span>Preemptive: <strong>${meta.preemptive ? 'Yes' : 'No'}</strong></span>
+        </div>
+      `;
+
+      // Show/Hide Quantum input
+      const quantumField = document.getElementById('quantum-field-wrap');
+      quantumField.style.display = key === 'rr' ? 'flex' : 'none';
+
+      // Smart Priority Column Management
+      const priorityAlgos = ['priority', 'pp'];
+      if (priorityAlgos.includes(key)) {
+        showPriorityColumn = true;
+        updatePriorityColumnUI();
+      }
+
+      runSimulation();
+    }
+
+    function togglePriorityCol() {
+      showPriorityColumn = !showPriorityColumn;
+      updatePriorityColumnUI();
+      renderProcessInputs();
+    }
+
+    function updatePriorityColumnUI() {
+      const btn = document.getElementById('btn-toggle-priority');
+      const th = document.getElementById('th-priority');
+      if (btn) btn.textContent = `Priority: ${showPriorityColumn ? 'Visible' : 'Hidden'}`;
+      if (th) th.style.display = showPriorityColumn ? 'table-cell' : 'none';
+    }
+
+    function addProcess(at = 0, bt = 4, pr = 1) {
+      const newPid = processCounter++;
+      processes.push({ id: newPid, at, bt, pr });
+      renderProcessInputs();
+      runSimulation();
+      showToast(`Process P${newPid} added`, 'info');
+      playTone(520, 'sine', 0.08);
+    }
+
+    function removeProcess(pid) {
+      if (processes.length <= 1) {
+        showToast('Workload must contain at least one process', 'warning');
+        return;
+      }
+      processes = processes.filter(p => p.id !== pid);
+      renderProcessInputs();
+      runSimulation();
+      playTone(320, 'triangle', 0.08);
+    }
+
+    function updateProcessField(pid, field, value) {
+      const p = processes.find(x => x.id === pid);
+      if (p) {
+        p[field] = value.trim() === '' ? null : Number(value);
+        runSimulation();
+      }
+    }
+
+    function renderProcessInputs() {
+      const tbody = document.getElementById('proc-table-body');
+      tbody.innerHTML = '';
+      document.getElementById('proc-count-badge').textContent = processes.length;
+
+      processes.forEach((p, idx) => {
+        const color = PALETTE[idx % PALETTE.length];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="pid-tag" style="background:${color};">P${p.id}</span></td>
+          <td><input type="number" class="proc-input" min="0" max="99" value="${p.at}" onchange="updateProcessField(${p.id}, 'at', this.value)" /></td>
+          <td><input type="number" class="proc-input" min="1" max="99" value="${p.bt}" onchange="updateProcessField(${p.id}, 'bt', this.value)" /></td>
+          <td class="td-priority" style="${showPriorityColumn ? '' : 'display:none;'}">
+            <input type="number" class="proc-input" min="1" max="20" value="${p.pr}" onchange="updateProcessField(${p.id}, 'pr', this.value)" />
+          </td>
+          <td><button class="btn-delete-row" onclick="removeProcess(${p.id})" title="Remove Process">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function generateRandomWorkload(count = 5) {
+      processCounter = 1;
+      processes = [];
+      for (let i = 0; i < count; i++) {
+        const at = Math.floor(Math.random() * 8);
+        const bt = Math.floor(Math.random() * 9) + 2;
+        const pr = Math.floor(Math.random() * 5) + 1;
+        processes.push({ id: processCounter++, at, bt, pr });
+      }
+      renderProcessInputs();
+      runSimulation();
+      showToast(`Generated random ${count}-process workload`, 'info');
+      playTone(600, 'sine', 0.1);
+    }
+
+    function loadPreset(key) {
+      const presets = {
+        basic: [[0, 6, 3], [1, 4, 1], [2, 8, 4], [3, 3, 2], [4, 5, 5]],
+        convoy: [[0, 24, 1], [1, 3, 2], [2, 3, 3], [3, 3, 4]],
+        starve: [[0, 2, 1], [0, 9, 4], [0, 9, 5], [0, 9, 6], [0, 9, 7]],
+        mix: [[0, 2, 2], [1, 1, 1], [2, 8, 3], [4, 4, 2], [5, 5, 4], [6, 3, 1]]
+      };
+
+      const set = presets[key] || presets.basic;
+      processCounter = 1;
+      processes = set.map(([at, bt, pr]) => ({ id: processCounter++, at, bt, pr }));
+      renderProcessInputs();
+      runSimulation();
+      showToast(`Loaded ${key.toUpperCase()} preset scenario`, 'info');
+    }
+
+    function resetDefaults() {
+      loadPreset('basic');
+    }
+
+    function switchTab(tabId, el) {
+      document.querySelectorAll('.tab-item').forEach(tab => {
+        const isSelected = tab === el;
+        tab.classList.toggle('active', isSelected);
+        tab.setAttribute('aria-selected', String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+      });
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      const pane = document.getElementById('pane-' + tabId);
+      if (pane) pane.classList.add('active');
+
+      if (tabId === 'gantt') requestAnimationFrame(applyGanttZoom);
+      if (tabId === 'history') renderHistory();
+      if (tabId === 'compare') {
+        const quantum = Number(document.getElementById('input-quantum').value);
+        const validationError = validateScheduleInput(processes, currentAlgorithm, quantum);
+        if (validationError) showScheduleError(validationError);
+        else renderBenchmarkComparison(processes, quantum);
+      }
+      playTone(480, 'sine', 0.05, 0.04);
+    }
+
+    document.querySelector('.tabs-nav').addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+
+      const tabs = Array.from(document.querySelectorAll('.tab-item'));
+      const currentIndex = tabs.indexOf(document.activeElement);
+      if (currentIndex === -1) return;
+
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const nextIndex = (currentIndex + direction + tabs.length) % tabs.length;
+      tabs[nextIndex].focus();
+      tabs[nextIndex].click();
+      event.preventDefault();
+    });
+
+    /* ==========================================================================
+       MAIN RUNNER & RENDERING PIPELINE
+       ========================================================================== */
+    async function runSimulation() {
+      const requestId = ++scheduleRequestId;
+      const quantum = Number(document.getElementById('input-quantum').value);
+      const validationError = validateScheduleInput(processes, currentAlgorithm, quantum);
+      if (validationError) {
+        comparisonRequestId++;
+        document.getElementById('telemetry-status-text').textContent = 'Input needs correction';
+        showScheduleError(validationError);
+        return;
+      }
+
+      try {
+        const scheduleData = await requestSchedule(currentAlgorithm, processes, quantum);
+        if (requestId !== scheduleRequestId) return;
+
+        const displayData = buildDisplayData(scheduleData, processes);
+        const result = displayData.result;
+        const metrics = displayData.metrics;
+        activeSimulationResult = {
+          result,
+          metrics,
+          algorithm: currentAlgorithm,
+          quantum
+        };
+        clearScheduleError();
+
+        const algoName = ALGO_METADATA[currentAlgorithm].name;
+        document.getElementById('telemetry-status-text').textContent =
+          `Ready · ${algoName} (${processes.length}P · ${metrics.maxCT}ms)`;
+
+        renderGanttChart(result.log, processes, currentAlgorithm);
+        renderMetricsDashboard(metrics, result.res, processes);
+        renderDataTable(result.res, processes);
+        renderAnalysis(result.res, processes, currentAlgorithm);
+        renderBenchmarkComparison(processes, quantum, currentAlgorithm);
+        saveRunToHistory(currentAlgorithm, processes, quantum, result.log, metrics);
+        initLiveSimulation(result.log, result.res, processes);
+        updateStatusBar(algoName, metrics);
+      } catch (error) {
+        if (requestId !== scheduleRequestId) return;
+
+        document.getElementById('telemetry-status-text').textContent =
+          'Schedule request failed';
+        showScheduleError(error instanceof Error ? error.message : String(error));
+      }
+    }
+
+    /* ==========================================================================
+       GANTT CHART RENDERING WITH INTERACTIVE PLAYHEAD & ZOOM
+       ========================================================================== */
+    function adjustGanttZoom(factor) {
+      if (factor === 1.0) ganttZoomLevel = 1.0;
+      else ganttZoomLevel = Math.max(0.6, Math.min(2.5, ganttZoomLevel * factor));
+
+      applyGanttZoom();
+      showToast(`Zoom: ${Math.round(ganttZoomLevel * 100)}%`, 'info');
+    }
+
+    function applyGanttZoom() {
+      const canvas = document.getElementById('gantt-canvas-container');
+      const tracks = document.getElementById('gantt-tracks');
+      const ruler = document.getElementById('gantt-ruler');
+      const rulerAxis = document.getElementById('gantt-ruler-axis');
+      const availableWidth = canvas.clientWidth;
+      if (availableWidth === 0) return;
+
+      const rulerStyles = window.getComputedStyle(ruler);
+      const labelColumnWidth = parseFloat(rulerStyles.gridTemplateColumns) || 0;
+      const labelGap = parseFloat(rulerStyles.columnGap) || 0;
+      const tickCount = rulerAxis.childElementCount;
+      const minimumChartWidth = tickCount > 1
+        ? (tickCount - 1) * MIN_GANTT_TICK_SPACING + labelColumnWidth + labelGap
+        : availableWidth;
+      const chartWidth = Math.max(
+        Math.round(availableWidth * ganttZoomLevel),
+        minimumChartWidth
+      );
+      tracks.style.width = `${chartWidth}px`;
+      tracks.style.minWidth = `${chartWidth}px`;
+      ruler.style.width = `${chartWidth}px`;
+      ruler.style.minWidth = `${chartWidth}px`;
+    }
+
+    window.addEventListener('resize', applyGanttZoom);
+
+    function renderGanttChart(log, ps, algoKey) {
+      const container = document.getElementById('gantt-tracks');
+      const ruler = document.getElementById('gantt-ruler-axis');
+      const legend = document.getElementById('gantt-legend');
+      container.innerHTML = '';
+      ruler.innerHTML = '';
+      legend.innerHTML = '';
+
+      const totalTime = log.length ? log[log.length - 1].end : 0;
+      document.getElementById('gantt-total-time-pill').textContent = `Total Span: ${totalTime}ms`;
+      document.getElementById('gantt-title').textContent = `Execution Timeline — ${ALGO_METADATA[algoKey].name}`;
+
+      if (totalTime === 0) return;
+
+      // 1. Unified CPU Lane
+      const cpuRow = document.createElement('div');
+      cpuRow.className = 'gantt-track-row master';
+      let cpuBlocksHtml = '';
+
+      log.forEach(seg => {
+        const widthPct = ((seg.end - seg.start) / totalTime) * 100;
+        const dur = seg.end - seg.start;
+        if (seg.id === -1) {
+          cpuBlocksHtml += `
+            <div class="gantt-block idle" style="width: ${widthPct}%;" 
+                 onmouseenter="showGanttTip(event, 'CPU Core Idle', 'Span: [${seg.start} → ${seg.end}]ms<br>Duration: ${dur}ms<br>Status: Ready queue starved')" 
+                 onmouseleave="hideGanttTip()">
+              <span>IDLE</span>
+              <span class="block-dur">${dur}ms</span>
+            </div>
+          `;
+        } else {
+          const color = getProcessColor(seg.id);
+          cpuBlocksHtml += `
+            <div class="gantt-block" style="width: ${widthPct}%; background: ${color};" 
+                 onmouseenter="showGanttTip(event, 'Process P${seg.id}', 'Slice: [${seg.start} → ${seg.end}]ms<br>Burst Slice: ${dur}ms<br>State: Running on Core 0')" 
+                 onmouseleave="hideGanttTip()">
+              <span>P${seg.id}</span>
+              <span class="block-dur">${dur}ms</span>
+            </div>
+          `;
+        }
+      });
+
+      cpuRow.innerHTML = `
+        <div class="gantt-track-label">CPU CORE</div>
+        <div class="gantt-track-bar">${cpuBlocksHtml}</div>
+      `;
+      container.appendChild(cpuRow);
+
+      // 2. Per-Process Tracks
+      ps.forEach((p, idx) => {
+        const color = PALETTE[idx % PALETTE.length];
+        const row = document.createElement('div');
+        row.className = 'gantt-track-row';
+
+        let trackHtml = '';
+        let currentPos = 0;
+
+        const processSegments = log.filter(seg => seg.id === p.id);
+
+        processSegments.forEach(seg => {
+          if (seg.start > currentPos) {
+            const gapPct = ((seg.start - currentPos) / totalTime) * 100;
+            trackHtml += `<div style="width: ${gapPct}%; flex-shrink: 0;"></div>`;
+          }
+          const widthPct = ((seg.end - seg.start) / totalTime) * 100;
+          const dur = seg.end - seg.start;
+          trackHtml += `
+            <div class="gantt-block" style="width: ${widthPct}%; background: ${color};" 
+                 onmouseenter="showGanttTip(event, 'Process P${p.id}', 'Arrival (AT): ${p.at}ms<br>Total Burst: ${p.bt}ms<br>Active Slice: [${seg.start} → ${seg.end}]ms (${dur}ms)')" 
+                 onmouseleave="hideGanttTip()">
+              <span>P${p.id}</span>
+              <span class="block-dur">${dur}ms</span>
+            </div>
+          `;
+          currentPos = seg.end;
+        });
+
+        row.innerHTML = `
+          <div class="gantt-track-label" style="color: ${color};">P${p.id}</div>
+          <div class="gantt-track-bar">${trackHtml}</div>
+        `;
+        container.appendChild(row);
+      });
+
+      // 3. Precision Ruler Ticks
+      const tickValues = [];
+      for (let time = 0; time < totalTime; time += GANTT_TICK_INTERVAL) {
+        tickValues.push(time);
+      }
+      if (
+        tickValues.length > 1 &&
+        totalTime - tickValues[tickValues.length - 1] < GANTT_TICK_INTERVAL * 0.65
+      ) {
+        tickValues.pop();
+      }
+      tickValues.push(totalTime);
+
+      tickValues.forEach((time, index) => {
+        const tick = document.createElement('div');
+        tick.className = 'ruler-tick';
+        tick.style.left = `${(time / totalTime) * 100}%`;
+        if (index === 0) tick.classList.add('start');
+        if (index === tickValues.length - 1) tick.classList.add('end');
+        tick.textContent = `${time}ms`;
+        ruler.appendChild(tick);
+      });
+      applyGanttZoom();
+
+      // 4. Legend
+      ps.forEach((p, idx) => {
+        const color = PALETTE[idx % PALETTE.length];
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = `
+          <span class="legend-dot" style="background: ${color};"></span>
+          <span>P${p.id} (AT: ${p.at}ms, BT: ${p.bt}ms)</span>
+        `;
+        legend.appendChild(item);
+      });
+
+      // Attach crosshair mouse interaction
+      setupGanttCrosshair(totalTime);
+    }
+
+    function setupGanttCrosshair(totalTime) {
+      const container = document.getElementById('gantt-canvas-container');
+      const playhead = document.getElementById('gantt-playhead-line');
+      const badge = document.getElementById('gantt-playhead-val');
+      const labelOffset = 64; // Track label width (56px) + gap (8px)
+
+      container.onmousemove = (e) => {
+        const rect = container.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left - labelOffset;
+        const availableWidth = rect.width - labelOffset;
+
+        if (mouseX >= 0 && mouseX <= availableWidth) {
+          playhead.style.display = 'block';
+          playhead.style.left = `${mouseX + labelOffset}px`;
+          const currentMs = Math.round((mouseX / availableWidth) * totalTime);
+          badge.textContent = `${Math.min(totalTime, Math.max(0, currentMs))}ms`;
+        } else {
+          playhead.style.display = 'none';
+        }
+      };
+
+      container.onmouseleave = () => {
+        playhead.style.display = 'none';
+      };
+    }
+
+    function showGanttTip(e, title, desc) {
+      const tip = document.getElementById('gantt-tooltip');
+      tip.innerHTML = `<strong>${title}</strong><div style="margin-top: 4px; color: var(--text-muted);">${desc}</div>`;
+      tip.style.display = 'block';
+      tip.style.left = `${e.clientX + 16}px`;
+      tip.style.top = `${e.clientY + 16}px`;
+    }
+
+    function hideGanttTip() {
+      document.getElementById('gantt-tooltip').style.display = 'none';
+    }
+
+    /* Export Timeline as SVG */
+    function exportGanttSVG() {
+      if (!activeSimulationResult) return;
+      const { result, algorithm } = activeSimulationResult;
+      const log = result.log;
+      const totalTime = log.length ? log[log.length - 1].end : 0;
+      if (totalTime === 0) return;
+
+      const width = 1000;
+      const rowHeight = 36;
+      const height = (processes.length + 2) * (rowHeight + 10) + 60;
+
+      let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" style="background:#090d16; font-family:'JetBrains Mono',monospace;">\n`;
+      svg += `<text x="20" y="30" fill="#f8fafc" font-size="16" font-weight="bold">IntelliSched — ${ALGO_METADATA[algorithm].name} (Total Span: ${totalTime}ms)</text>\n`;
+
+      const trackStartX = 100;
+      const trackWidth = width - 130;
+
+      // Master CPU Core track
+      svg += `<text x="20" y="70" fill="#94a3b8" font-size="12" font-weight="bold">CPU CORE</text>\n`;
+      log.forEach(seg => {
+        const segX = trackStartX + (seg.start / totalTime) * trackWidth;
+        const segW = ((seg.end - seg.start) / totalTime) * trackWidth;
+        const color = seg.id === -1 ? '#334155' : getProcessColor(seg.id);
+        svg += `<rect x="${segX}" y="52" width="${segW}" height="${rowHeight}" rx="4" fill="${color}" stroke="#090d16" stroke-width="1"/>\n`;
+        svg += `<text x="${segX + segW / 2}" y="74" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">${seg.id === -1 ? 'IDLE' : 'P' + seg.id}</text>\n`;
+      });
+
+      // Per process tracks
+      processes.forEach((p, idx) => {
+        const y = 105 + idx * (rowHeight + 8);
+        const color = PALETTE[idx % PALETTE.length];
+        svg += `<text x="20" y="${y + 22}" fill="${color}" font-size="12" font-weight="bold">P${p.id}</text>\n`;
+        const segs = log.filter(s => s.id === p.id);
+        segs.forEach(s => {
+          const segX = trackStartX + (s.start / totalTime) * trackWidth;
+          const segW = ((s.end - s.start) / totalTime) * trackWidth;
+          svg += `<rect x="${segX}" y="${y}" width="${segW}" height="${rowHeight}" rx="4" fill="${color}" stroke="#090d16" stroke-width="1"/>\n`;
+          svg += `<text x="${segX + segW / 2}" y="${y + 22}" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">P${p.id}</text>\n`;
+        });
+      });
+
+      svg += `</svg>`;
+      downloadBlob(svg, `intellisched_${algorithm}_gantt.svg`, 'image/svg+xml');
+      showToast('Exported Gantt Timeline as SVG', 'info');
+    }
+
+    /* ==========================================================================
+       METRICS DASHBOARD RENDERING
+       ========================================================================== */
+    function renderMetricsDashboard(metrics, resMap, ps) {
+      const summaryGrid = document.getElementById('metrics-summary-grid');
+      summaryGrid.innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-top-row">
+            <span class="kpi-label">Average Waiting Time</span>
+            <div class="kpi-icon">⏱</div>
+          </div>
+          <div class="kpi-val" style="color: var(--accent-primary);">${metrics.avgWT}<span style="font-size: 0.8rem; color: var(--text-dim); margin-left: 4px;">ms</span></div>
+          <div class="kpi-sub">Mean ready queue queuing delay</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top-row">
+            <span class="kpi-label">Average Turnaround</span>
+            <div class="kpi-icon">⏳</div>
+          </div>
+          <div class="kpi-val" style="color: #06b6d4;">${metrics.avgTAT}<span style="font-size: 0.8rem; color: var(--text-dim); margin-left: 4px;">ms</span></div>
+          <div class="kpi-sub">Mean elapsed lifespan per process</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top-row">
+            <span class="kpi-label">CPU Utilization</span>
+            <div class="kpi-icon">⚡</div>
+          </div>
+          <div class="kpi-val" style="color: var(--color-success);">${metrics.cpu}%</div>
+          <div class="kpi-sub">${metrics.totalBT}ms busy of ${metrics.maxCT}ms total span</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top-row">
+            <span class="kpi-label">System Throughput</span>
+            <div class="kpi-icon">🚀</div>
+          </div>
+          <div class="kpi-val" style="color: var(--color-warning);">${metrics.throughput}<span style="font-size: 0.8rem; color: var(--text-dim); margin-left: 4px;">p/ms</span></div>
+          <div class="kpi-sub">Completed threads per clock tick</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top-row">
+            <span class="kpi-label">Average Response Time</span>
+            <div class="kpi-icon">🎯</div>
+          </div>
+          <div class="kpi-val" style="color: #8b5cf6;">${metrics.avgRT}<span style="font-size: 0.8rem; color: var(--text-dim); margin-left: 4px;">ms</span></div>
+          <div class="kpi-sub">Mean delay to first CPU slice dispatch</div>
+        </div>
+      `;
+
+      // One shared scale keeps every process directly comparable.
+      const maxTAT = Math.max(...ps.map(p => resMap[p.id].tat), 1);
+      const barList = document.getElementById('metrics-bar-list');
+      barList.innerHTML = '';
+      const axis = document.getElementById('metrics-chart-scale');
+      axis.innerHTML = `
+        <span class="proc-chart-scale-label">ms</span>
+        <div class="proc-chart-axis">
+          ${Array.from({ length: 5 }, (_, index) => {
+            const value = maxTAT * index / 4;
+            const label = Number.isInteger(value) ? value : value.toFixed(1);
+            return `<span class="proc-chart-tick" style="left: ${index * 25}%;">${label}</span>`;
+          }).join('')}
+        </div>
+      `;
+
+      ps.forEach((p, idx) => {
+        const color = PALETTE[idx % PALETTE.length];
+        const res = resMap[p.id];
+        const wtPct = ((res.wt / maxTAT) * 100).toFixed(1);
+        const tatPct = ((res.tat / maxTAT) * 100).toFixed(1);
+
+        const row = document.createElement('div');
+        row.className = 'proc-bar-row';
+        row.setAttribute('role', 'listitem');
+        row.setAttribute('aria-label', `Process P${p.id} time metrics`);
+        row.innerHTML = `
+          <div class="proc-bar-label" style="color: ${color};">P${p.id}</div>
+          <div class="proc-bar-dual">
+            <div class="dual-track">
+              <div class="dual-fill" style="width: ${tatPct}%; background: ${color};" title="Turnaround Time: ${res.tat}ms" aria-hidden="true"></div>
+            </div>
+            <div class="dual-track">
+              <div class="dual-fill" style="width: ${wtPct}%; background: ${color}; opacity: 0.45;" title="Waiting Time: ${res.wt}ms" aria-hidden="true"></div>
+            </div>
+            <div class="dual-nums">
+              <span>Turnaround: <strong>${res.tat}ms</strong></span>
+              <span>Waiting: <strong>${res.wt}ms</strong></span>
+              <span>Response: <strong>${res.rt}ms</strong></span>
+            </div>
+          </div>
+        `;
+        barList.appendChild(row);
+      });
+    }
+
+    /* ==========================================================================
+       DATA TABLE RENDERING
+       ========================================================================== */
+    function renderDataTable(resMap, ps) {
+      const tbody = document.getElementById('result-table-body');
+      tbody.innerHTML = '';
+
+      ps.forEach((p, idx) => {
+        const color = PALETTE[idx % PALETTE.length];
+        const res = resMap[p.id];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="pid-tag" style="background:${color};">P${p.id}</span></td>
+          <td>${p.at}ms</td>
+          <td>${p.bt}ms</td>
+          <td>${p.pr}</td>
+          <td>${res.st}ms</td>
+          <td>${res.ct}ms</td>
+          <td style="font-weight: 700; color: #06b6d4;">${res.tat}ms</td>
+          <td style="font-weight: 700; color: var(--accent-primary);">${res.wt}ms</td>
+          <td style="font-weight: 700; color: #8b5cf6;">${res.rt}ms</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const avgWT = (ps.reduce((acc, p) => acc + resMap[p.id].wt, 0) / ps.length).toFixed(2);
+      const avgTAT = (ps.reduce((acc, p) => acc + resMap[p.id].tat, 0) / ps.length).toFixed(2);
+      const avgRT = (ps.reduce((acc, p) => acc + resMap[p.id].rt, 0) / ps.length).toFixed(2);
+
+      const tfoot = document.getElementById('result-table-foot');
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align: right; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; color: var(--text-dim);">Averages:</td>
+          <td style="color: #06b6d4;">${avgTAT}ms</td>
+          <td style="color: var(--accent-primary);">${avgWT}ms</td>
+          <td style="color: #8b5cf6;">${avgRT}ms</td>
+        </tr>
+      `;
+    }
+
+    /* ==========================================================================
+       SYSTEM ANALYSIS & ANOMALY DETECTION
+       ========================================================================== */
+    function renderAnalysis(resMap, ps, algoKey) {
+      const container = document.getElementById('analysis-grid');
+      container.innerHTML = '';
+
+      // 1. Convoy Effect Check
+      const firstProc = [...ps].sort((a, b) => a.at - b.at)[0];
+      const otherProcs = ps.filter(p => p.id !== firstProc.id);
+      const avgOtherBT = otherProcs.length ? (otherProcs.reduce((a, b) => a + b.bt, 0) / otherProcs.length) : 0;
+      const isConvoy = (firstProc.at === 0 && firstProc.bt >= 15 && avgOtherBT < 6 && algoKey === 'fcfs');
+
+      // 2. Starvation Check
+      const maxWT = Math.max(...ps.map(p => resMap[p.id].wt));
+      const starvingProc = ps.find(p => resMap[p.id].wt === maxWT);
+      const isStarving = maxWT >= 14 && (algoKey === 'sjf' || algoKey === 'priority' || algoKey === 'pp');
+
+      container.innerHTML = `
+        <div class="analysis-card">
+          <div class="analysis-card-head">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Starvation & Anomaly Detection
+          </div>
+          <div class="analysis-card-body">
+            ${isStarving ? `
+              <div class="alert-pill warn">⚠ Starvation Risk Detected</div>
+              <p style="margin-top: 8px;">Process <strong>P${starvingProc.id}</strong> suffered severe queuing latency of <strong>${maxWT}ms</strong>. Consider aging mechanisms or Round Robin to prevent starvation.</p>
+            ` : `
+              <div class="alert-pill success">✓ No Severe Starvation</div>
+              <p style="margin-top: 8px;">All processes received timely CPU dispatch without exceeding critical latency thresholds.</p>
+            `}
+            ${isConvoy ? `
+              <div class="alert-pill warn" style="margin-top: 10px;">⚠ Convoy Effect Observed</div>
+              <p style="margin-top: 6px;">Process P${firstProc.id} (Burst: ${firstProc.bt}ms) monopolized the CPU at T=0, blocking short jobs behind it.</p>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="analysis-card">
+          <div class="analysis-card-head">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            Measured Algorithm Recommendation
+          </div>
+          <div class="analysis-card-body" id="analysis-recommendation">
+            Comparing all seven algorithms for this workload...
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMeasuredRecommendation(comparisonResults, selectedAlgorithm) {
+      const recommendation = document.getElementById('analysis-recommendation');
+      if (!recommendation) return;
+
+      const algorithms = Object.entries(comparisonResults);
+      if (!algorithms.length) {
+        recommendation.textContent = 'No algorithm results are available for comparison.';
+        return;
+      }
+
+      const lowestWaitingTime = Math.min(
+        ...algorithms.map(([, metrics]) => metrics.avgWT)
+      );
+      const tiedAlgorithms = algorithms.filter(
+        ([, metrics]) => Math.abs(metrics.avgWT - lowestWaitingTime) < 0.000001
+      );
+      const [recommendedAlgorithm, recommendedMetrics] = tiedAlgorithms.sort(
+        (first, second) => first[1].avgTAT - second[1].avgTAT
+      )[0];
+      const recommendedName = ALGO_METADATA[recommendedAlgorithm].name;
+      const selectedMetrics = comparisonResults[selectedAlgorithm];
+      const selectedName = ALGO_METADATA[selectedAlgorithm].name;
+      const waitingTimeDifference = selectedMetrics.avgWT - recommendedMetrics.avgWT;
+      const comparisonText = tiedAlgorithms.length > 1
+        ? `Several algorithms tie on average waiting time; ${recommendedName} has the lowest average turnaround among them.`
+        : waitingTimeDifference > 0.000001
+          ? `${recommendedName} reduces average waiting time by ${waitingTimeDifference.toFixed(2)} ms compared with ${selectedName}.`
+          : `${selectedName} already has the lowest average waiting time for this workload.`;
+      const selectionButton = recommendedAlgorithm === selectedAlgorithm
+        ? ''
+        : `<button class="btn-secondary" style="margin-top: 12px; font-size: 0.75rem; color: var(--accent-primary);" onclick="selectAlgorithm('${recommendedAlgorithm}')">Use ${recommendedName}</button>`;
+
+      recommendation.innerHTML = `
+        <div style="font-size: 1rem; font-weight: 800; color: var(--color-success); margin-bottom: 4px;">
+          Lowest average waiting time: ${recommendedName}
+        </div>
+        <p>${comparisonText}</p>
+        <p style="margin-top: 8px;">Average waiting: ${recommendedMetrics.avgWT.toFixed(2)} ms · Average turnaround: ${recommendedMetrics.avgTAT.toFixed(2)} ms.</p>
+        <p style="margin-top: 8px; color: var(--text-dim);">Based on measured results for this process set. When waiting times tie, the lower average turnaround is preferred.</p>
+        ${selectionButton}
+      `;
+    }
+
+    /* ==========================================================================
+       BENCHMARK COMPARISON ENGINE (ALL 7 ALGORITHMS)
+       ========================================================================== */
+    async function renderBenchmarkComparison(
+      processList,
+      quantum,
+      selectedAlgorithm = currentAlgorithm
+    ) {
+      const algos = ['fcfs', 'sjf', 'srtf', 'rr', 'priority', 'pp', 'mlfq'];
+      const results = {};
+      const logs = {};
+      const requestId = ++comparisonRequestId;
+      let responses;
+
+      try {
+        responses = await Promise.all(
+          algos.map(algorithm =>
+            requestSchedule(algorithm, processList, quantum)
+          )
+        );
+      } catch (error) {
+        if (requestId === comparisonRequestId) {
+          showScheduleError(
+            `Could not compare algorithms through the scheduler API. ${error.message}`
+          );
+          const recommendation = document.getElementById('analysis-recommendation');
+          if (recommendation) {
+            recommendation.textContent =
+              'A recommendation is unavailable because the algorithm comparison failed.';
+          }
+        }
+        return;
+      }
+
+      if (requestId !== comparisonRequestId) return;
+
+      algos.forEach((algorithm, index) => {
+        const response = responses[index];
+        results[algorithm] = {
+          avgWT: response.metrics.average_waiting_time,
+          avgTAT: response.metrics.average_turnaround_time,
+          cpu: response.metrics.cpu_utilization
+        };
+        logs[algorithm] = response.gantt_log.map(segment => ({
+          id: segment.pid === null ? -1 : segment.pid,
+          start: segment.start_time,
+          end: segment.end_time
+        }));
+      });
+      renderMeasuredRecommendation(results, selectedAlgorithm);
+
+      // Render Stacked Mini-Gantt Charts
+      const miniStack = document.getElementById('mini-gantt-stack');
+      miniStack.innerHTML = '';
+      const globalMaxTime = Math.max(...algos.map(a => logs[a].length ? logs[a][logs[a].length - 1].end : 0), 1);
+
+      algos.forEach(a => {
+        const log = logs[a];
+        const row = document.createElement('div');
+        row.className = 'mini-gantt-row';
+
+        let barSegments = '';
+        log.forEach(seg => {
+          const wPct = ((seg.end - seg.start) / globalMaxTime) * 100;
+          const bg = seg.id === -1 ? '#334155' : getProcessColor(seg.id);
+          barSegments += `<div style="width: ${wPct}%; height: 100%; background: ${bg};" title="P${seg.id === -1 ? 'Idle' : seg.id} [${seg.start}-${seg.end}]"></div>`;
+        });
+
+        row.innerHTML = `
+          <div class="mini-gantt-lbl">${a.toUpperCase()}</div>
+          <div class="mini-gantt-bar">${barSegments}</div>
+          <div class="mini-gantt-wait">WT: ${results[a].avgWT}ms</div>
+        `;
+        miniStack.appendChild(row);
+      });
+
+      // Render Metric Rank Cards
+      const container = document.getElementById('benchmark-grid');
+      container.innerHTML = '';
+
+      const metricsToCompare = [
+        { key: 'avgWT', label: 'Average Waiting Time (ms)', lowerIsBetter: true },
+        { key: 'avgTAT', label: 'Average Turnaround (ms)', lowerIsBetter: true },
+        { key: 'cpu', label: 'CPU Utilization (%)', lowerIsBetter: false }
+      ];
+
+      metricsToCompare.forEach(m => {
+        const values = algos.map(a => parseFloat(results[a][m.key]));
+        const bestVal = m.lowerIsBetter ? Math.min(...values) : Math.max(...values);
+        const worstVal = m.lowerIsBetter ? Math.max(...values) : Math.min(...values);
+
+        const card = document.createElement('div');
+        card.className = 'bench-card';
+        let rowsHtml = '';
+
+        algos.forEach(a => {
+          const val = parseFloat(results[a][m.key]);
+          const isWinner = val === bestVal;
+          const ratio = worstVal > 0 ? (val / worstVal) * 100 : 50;
+
+          rowsHtml += `
+            <div class="bench-row">
+              <div class="bench-algo-lbl" style="${isWinner ? 'color: var(--color-success); font-weight:800;' : ''}">${a.toUpperCase()}</div>
+              <div class="bench-track">
+                <div class="bench-fill ${isWinner ? 'winner' : ''}" style="width: ${Math.max(ratio, 8)}%;"></div>
+              </div>
+              <div class="bench-val ${isWinner ? 'winner' : ''}">
+                ${val}${m.key === 'cpu' ? '%' : 'ms'} ${isWinner ? '🥇' : ''}
+              </div>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="bench-title">
+            <span>${m.label}</span>
+            <span style="font-size: 0.7rem; color: var(--text-dim);">${m.lowerIsBetter ? 'Lower is better' : 'Higher is better'}</span>
+          </div>
+          ${rowsHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       HARDWARE COCKPIT & LIVE PLAYBACK CONTROLLER
+       ========================================================================== */
+    let liveLog = [];
+    let liveRes = {};
+    let liveProcs = [];
+    let liveMaxTime = 0;
+    let liveCurrentTime = 0;
+    let liveInterval = null;
+    let liveIsPlaying = false;
+    let liveSpeedMs = 80;
+
+    function initLiveSimulation(log, resMap, ps) {
+      liveLog = log;
+      liveRes = resMap;
+      liveProcs = ps;
+      liveMaxTime = log.length ? log[log.length - 1].end : 0;
+      document.getElementById('live-scrubber').max = liveMaxTime;
+      resetLiveSim();
+    }
+
+    function resetLiveSim() {
+      liveCurrentTime = 0;
+      liveIsPlaying = false;
+      clearInterval(liveInterval);
+      document.getElementById('btn-playback-toggle').innerHTML = '<span>▶ Play</span>';
+      renderLiveFrame(0);
+      logKernelEvent('Simulation reset to 0 ms');
+    }
+
+    function toggleLivePlay() {
+      if (liveMaxTime === 0) return;
+      liveIsPlaying = !liveIsPlaying;
+      const btn = document.getElementById('btn-playback-toggle');
+
+      if (liveIsPlaying) {
+        btn.innerHTML = '<span>⏸ Pause</span>';
+        logKernelEvent('Playback started');
+        liveInterval = setInterval(() => {
+          liveCurrentTime++;
+          if (liveCurrentTime >= liveMaxTime) {
+            liveCurrentTime = liveMaxTime;
+            toggleLivePlay();
+            playTone(880, 'sine', 0.2, 0.1);
+            logKernelEvent('All processes completed');
+          }
+          renderLiveFrame(liveCurrentTime);
+        }, liveSpeedMs);
+      } else {
+        btn.innerHTML = '<span>▶ Play</span>';
+        clearInterval(liveInterval);
+        logKernelEvent('Playback paused');
+      }
+    }
+
+    function stepLiveFwd() {
+      if (liveCurrentTime < liveMaxTime) {
+        liveCurrentTime++;
+        renderLiveFrame(liveCurrentTime);
+        playTone(520, 'sine', 0.04, 0.05);
+      }
+    }
+
+    function stepLiveBack() {
+      if (liveCurrentTime > 0) {
+        liveCurrentTime--;
+        renderLiveFrame(liveCurrentTime);
+        playTone(380, 'sine', 0.04, 0.05);
+      }
+    }
+
+    function scrubLiveSim(val) {
+      liveCurrentTime = parseInt(val, 10);
+      renderLiveFrame(liveCurrentTime);
+    }
+
+    function setLiveSpeed(val) {
+      liveSpeedMs = Math.max(15, Math.round(180 - (val - 20) * 0.7));
+      const mult = (100 / liveSpeedMs).toFixed(1);
+      document.getElementById('live-speed-label').textContent = `${mult}×`;
+      if (liveIsPlaying) {
+        clearInterval(liveInterval);
+        toggleLivePlay();
+      }
+    }
+
+    function logKernelEvent(msg) {
+      const box = document.getElementById('kernel-log-box');
+      const div = document.createElement('div');
+      div.className = 'kernel-log-line';
+      const ts = `[${String(Math.floor(liveCurrentTime / 60)).padStart(2, '0')}:${String(liveCurrentTime % 60).padStart(2, '0')}.00]`;
+      div.innerHTML = `<span class="log-ts">${ts}</span><span class="log-msg">${msg}</span>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearKernelLog() {
+      document.getElementById('kernel-log-box').innerHTML = '';
+    }
+
+    function renderLiveFrame(t) {
+      document.getElementById('live-clock').textContent = t;
+      document.getElementById('live-scrubber').value = t;
+
+      // Active Process Detection
+      const activeSeg = liveLog.find(s => s.start <= t && t < s.end);
+      const coreBadge = document.getElementById('cpu-core-badge');
+      const chipText = document.getElementById('chip-active-text');
+      const chipSub = document.getElementById('chip-status-sub');
+      const chipElapsed = document.getElementById('chip-slice-elapsed');
+
+      if (activeSeg && activeSeg.id !== -1) {
+        const color = getProcessColor(activeSeg.id);
+        coreBadge.textContent = `RUNNING P${activeSeg.id}`;
+        coreBadge.style.color = color;
+        chipText.textContent = `P${activeSeg.id}`;
+        chipText.style.color = color;
+        chipSub.textContent = `Running from ${activeSeg.start} to ${activeSeg.end} ms`;
+        chipElapsed.textContent = `${t - activeSeg.start + 1} ms`;
+      } else {
+        coreBadge.textContent = 'IDLE';
+        coreBadge.style.color = 'var(--text-dim)';
+        chipText.textContent = 'IDLE';
+        chipText.style.color = 'var(--text-dim)';
+        chipSub.textContent = 'CPU is idle';
+        chipElapsed.textContent = '0 ms';
+      }
+
+      // Ready Queue & Completed Registry Calculation
+      const readyQueue = [];
+      const completedList = [];
+
+      liveProcs.forEach(p => {
+        const segs = liveLog.filter(s => s.id === p.id);
+        let executed = 0;
+        segs.forEach(s => {
+          if (s.end <= t) executed += (s.end - s.start);
+          else if (s.start <= t && t < s.end) executed += (t - s.start);
+        });
+
+        if (p.at <= t && executed < p.bt) {
+          if (!activeSeg || activeSeg.id !== p.id) {
+            readyQueue.push({ p, remaining: p.bt - executed });
+          }
+        } else if (executed >= p.bt) {
+          completedList.push(p);
+        }
+      });
+
+      // Render Ready Queue
+      const queueContainer = document.getElementById('live-ready-queue');
+      const processWord = readyQueue.length === 1 ? 'process' : 'processes';
+      document.getElementById('queue-length-badge').textContent =
+        `${readyQueue.length} ${processWord} ready`;
+
+      const nextStartTime = activeSeg && activeSeg.id !== -1
+        ? activeSeg.end
+        : t;
+      const nextScheduledSegment = liveLog.find(
+        segment => segment.id !== -1 && segment.start >= nextStartTime
+      );
+      document.getElementById('next-dispatch-proc').textContent =
+        nextScheduledSegment ? `P${nextScheduledSegment.id}` : 'No further process';
+
+      if (!readyQueue.length) {
+        queueContainer.innerHTML = `<span style="font-size:0.75rem; color:var(--text-dim);">No processes are ready.</span>`;
+      } else {
+        queueContainer.innerHTML = readyQueue.map(item => `
+          <div class="queue-token">
+            <span style="color: ${getProcessColor(item.p.id)};">P${item.p.id}</span>
+            <span class="queue-token-sub">Remaining: ${item.remaining} ms</span>
+          </div>
+        `).join('');
+      }
+
+      // Render Terminated List
+      const termContainer = document.getElementById('live-terminated-list');
+      document.getElementById('completed-count-badge').textContent = `${completedList.length} done`;
+      termContainer.innerHTML = completedList.map(p => `
+        <span class="pid-tag" style="background: ${getProcessColor(p.id)}; width: 28px; height: 20px; font-size: var(--font-size-label);">P${p.id}</span>
+      `).join('');
+
+      // Render Execution Lanes
+      const lanesContainer = document.getElementById('live-lanes-list');
+      let lanesHtml = '';
+
+      liveProcs.forEach((p, idx) => {
+        const color = PALETTE[idx % PALETTE.length];
+        const segs = liveLog.filter(s => s.id === p.id);
+        let executed = 0;
+        let isRunning = false;
+
+        segs.forEach(s => {
+          if (s.end <= t) executed += (s.end - s.start);
+          else if (s.start <= t && t < s.end) {
+            isRunning = true;
+            executed += (t - s.start);
+          }
+        });
+
+        let status = 'waiting';
+        let statusLabel = 'Not Arrived';
+
+        if (p.at > t) {
+          status = 'waiting';
+          statusLabel = 'Not Arrived';
+        } else if (executed >= p.bt) {
+          status = 'done';
+          statusLabel = 'Done';
+        } else if (isRunning) {
+          status = 'running';
+          statusLabel = 'Running';
+        } else {
+          status = 'ready';
+          statusLabel = 'Ready';
+        }
+
+        const pct = Math.min(100, ((executed / p.bt) * 100)).toFixed(0);
+
+        lanesHtml += `
+          <div class="lane-item ${isRunning ? 'running' : ''}">
+            <div class="lane-avatar" style="background: ${color};">P${p.id}</div>
+            <div class="lane-meta">
+              <h4>Process P${p.id}</h4>
+              <span>Arrival: ${p.at}ms · Burst: ${p.bt}ms</span>
+              <span>Priority: ${p.pr}</span>
+            </div>
+            <div class="lane-progress-wrap">
+              <div class="lane-progress-bar">
+                <div class="lane-progress-fill" style="width: ${pct}%; background: ${color};"></div>
+              </div>
+              <div class="lane-progress-stats">
+                <span>Progress: ${pct}%</span>
+                <span>Burst: ${executed}/${p.bt}ms</span>
+              </div>
+            </div>
+            <div class="state-badge ${status}">${statusLabel}</div>
+          </div>
+        `;
+      });
+
+      lanesContainer.innerHTML = lanesHtml;
+    }
+
+    /* ==========================================================================
+       SESSION HISTORY & SNAPSHOTS
+       ========================================================================== */
+    const STORAGE_KEY = 'intellisched_pro_runs_v2';
+
+    function loadHistoryEntries() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveRunToHistory(algo, ps, q, log, metrics) {
+      const entries = loadHistoryEntries();
+      const newEntry = {
+        id: Date.now(),
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        algo,
+        quantum: q,
+        processes: JSON.parse(JSON.stringify(ps)),
+        metrics,
+        totalTime: log.length ? log[log.length - 1].end : 0
+      };
+
+      entries.unshift(newEntry);
+      if (entries.length > 15) entries.pop();
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      } catch (_) {}
+
+      document.getElementById('history-count-badge').textContent = entries.length;
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-grid');
+      const entries = loadHistoryEntries();
+
+      if (!entries.length) {
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1;">
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </div>
+              <div class="empty-state-title">No Simulation History Yet</div>
+              <div class="empty-state-desc">Run a simulation to start recording execution snapshots. Each run is saved locally and can be restored later.</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      entries.forEach(e => {
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        card.innerHTML = `
+          <div class="history-card-header">
+            <span class="history-algo-badge">${e.algo.toUpperCase()} SIMULATION</span>
+            <span class="history-date">${e.timestamp}</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">
+            ${e.processes.length} Processes · Span: ${e.totalTime}ms ${e.quantum ? `· q=${e.quantum}` : ''}
+          </div>
+          <div class="history-metrics-row">
+            <span>Avg WT: <strong>${e.metrics.avgWT}ms</strong></span>
+            <span>Avg TAT: <strong>${e.metrics.avgTAT}ms</strong></span>
+            <span>CPU: <strong>${e.metrics.cpu}%</strong></span>
+          </div>
+          <button class="btn-secondary" style="font-size: 0.75rem; padding: 5px;" onclick="restoreHistoryRun(${e.id})">
+            Restore Workload
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function restoreHistoryRun(id) {
+      const entry = loadHistoryEntries().find(e => e.id === id);
+      if (!entry) return;
+
+      processes = JSON.parse(JSON.stringify(entry.processes));
+      processCounter = Math.max(...processes.map(p => p.id)) + 1;
+      document.getElementById('input-quantum').value = entry.quantum || 2;
+      selectAlgorithm(entry.algo);
+      renderProcessInputs();
+      runSimulation();
+
+      const ganttTab = document.querySelector('.tab-item');
+      switchTab('gantt', ganttTab);
+      showToast('Workload restored from history', 'info');
+      playTone(540, 'sine', 0.1);
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('history-count-badge').textContent = '0';
+      renderHistory();
+      showToast('History cleared', 'info');
+    }
+
+    /* ==========================================================================
+       COMMAND PALETTE CONTROLLER (Ctrl+K / ⌘K)
+       ========================================================================== */
+    const COMMANDS = [
+      { id: 'run', title: 'Run Current Simulation', shortcut: 'Enter', action: () => runSimulation() },
+      { id: 'fcfs', title: 'Switch to First Come First Serve (FCFS)', shortcut: 'Algo', action: () => selectAlgorithm('fcfs') },
+      { id: 'sjf', title: 'Switch to Shortest Job First (SJF)', shortcut: 'Algo', action: () => selectAlgorithm('sjf') },
+      { id: 'srtf', title: 'Switch to Shortest Remaining Time First (SRTF)', shortcut: 'Algo', action: () => selectAlgorithm('srtf') },
+      { id: 'rr', title: 'Switch to Round Robin (RR)', shortcut: 'Algo', action: () => selectAlgorithm('rr') },
+      { id: 'priority', title: 'Switch to Priority Scheduling', shortcut: 'Algo', action: () => selectAlgorithm('priority') },
+      { id: 'pp', title: 'Switch to Preemptive Priority', shortcut: 'Algo', action: () => selectAlgorithm('pp') },
+      { id: 'mlfq', title: 'Switch to Multi-Level Feedback Queue (MLFQ)', shortcut: 'Algo', action: () => selectAlgorithm('mlfq') },
+      { id: 'preset_convoy', title: 'Load Convoy Effect Preset', shortcut: 'Preset', action: () => loadPreset('convoy') },
+      { id: 'preset_starve', title: 'Load Starvation Test Preset', shortcut: 'Preset', action: () => loadPreset('starve') },
+      { id: 'preset_mix', title: 'Load Burst Mix Preset', shortcut: 'Preset', action: () => loadPreset('mix') },
+      { id: 'random', title: 'Generate Random 5-Process Workload', shortcut: 'Random', action: () => generateRandomWorkload(5) },
+      { id: 'export_csv', title: 'Export Timing Data as CSV', shortcut: 'Export', action: () => exportData('csv') },
+      { id: 'export_json', title: 'Export Simulation State as JSON', shortcut: 'Export', action: () => exportData('json') },
+      { id: 'export_svg', title: 'Export Timeline Graphic as SVG', shortcut: 'Export', action: () => exportGanttSVG() },
+      { id: 'theme', title: 'Toggle Dark / Light Theme', shortcut: 'Theme', action: () => toggleTheme() },
+      { id: 'sfx', title: 'Toggle Web Audio Sound Effects', shortcut: 'Audio', action: () => toggleAudioSFX() }
+    ];
+
+    function openCommandPalette() {
+      const backdrop = document.getElementById('cmd-palette-backdrop');
+      const input = document.getElementById('cmd-palette-input');
+      backdrop.style.display = 'flex';
+      input.value = '';
+      input.focus();
+      filterCommandPalette('');
+      playTone(600, 'sine', 0.05);
+    }
+
+    function closeCommandPalette(e) {
+      document.getElementById('cmd-palette-backdrop').style.display = 'none';
+    }
+
+    function filterCommandPalette(q) {
+      const list = document.getElementById('cmd-palette-list');
+      const filtered = COMMANDS.filter(c => c.title.toLowerCase().includes(q.toLowerCase()));
+
+      list.innerHTML = filtered.map(c => `
+        <div class="cmd-item" onclick="executeCommand('${c.id}')">
+          <span>${c.title}</span>
+          <span class="cmd-item-shortcut">${c.shortcut}</span>
+        </div>
+      `).join('');
+    }
+
+    function executeCommand(id) {
+      const cmd = COMMANDS.find(c => c.id === id);
+      if (cmd) {
+        closeCommandPalette();
+        cmd.action();
+      }
+    }
+
+    // Keyboard Shortcuts (⌘K & Enter)
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCommandPalette();
+      } else if (e.key === 'Escape') {
+        closeCommandPalette();
+      } else if (e.key === 'Enter' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        runSimulation();
+      }
+    });
+
+    /* ==========================================================================
+       DATA EXPORT
+       ========================================================================== */
+    function exportData(format) {
+      if (!activeSimulationResult) return;
+      const { result, metrics, algorithm, quantum } = activeSimulationResult;
+
+      if (format === 'csv') {
+        let csv = 'PID,Arrival_Time,Burst_Time,Priority,Start_Time,Completion_Time,Turnaround_Time,Waiting_Time,Response_Time\n';
+        processes.forEach(p => {
+          const res = result.res[p.id];
+          csv += `${p.id},${p.at},${p.bt},${p.pr},${res.st},${res.ct},${res.tat},${res.wt},${res.rt}\n`;
+        });
+        downloadBlob(csv, `intellisched_${algorithm}_data.csv`, 'text/csv');
+        showToast('Exported CSV dataset', 'info');
+      } else if (format === 'json') {
+        const payload = {
+          algorithm,
+          quantum,
+          metrics,
+          processes,
+          executionLog: result.log,
+          results: result.res
+        };
+        downloadBlob(JSON.stringify(payload, null, 2), `intellisched_${algorithm}_state.json`, 'application/json');
+        showToast('Exported JSON dataset', 'info');
+      }
+    }
+
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* ==========================================================================
+       THEME & NOTIFICATIONS
+       ========================================================================== */
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme') || 'dark';
+      const target = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', target);
+      localStorage.setItem('intellisched_theme_v2', target);
+      document.getElementById('theme-btn').textContent = target === 'dark' ? '🌙' : '☀️';
+      // Update status bar theme indicator
+      const sbIcon = document.getElementById('sb-theme-icon');
+      const sbLabel = document.getElementById('sb-theme-label');
+      if (sbIcon) sbIcon.textContent = target === 'dark' ? '🌙' : '☀️';
+      if (sbLabel) sbLabel.textContent = target === 'dark' ? 'Dark' : 'Light';
+      showToast(`Switched to ${target.toUpperCase()} theme`, 'info');
+      playTone(550, 'sine', 0.06);
+    }
+
+    function loadTheme() {
+      const saved = localStorage.getItem('intellisched_theme_v2') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+      document.getElementById('theme-btn').textContent = saved === 'dark' ? '🌙' : '☀️';
+      // Sync status bar on load
+      const sbIcon = document.getElementById('sb-theme-icon');
+      const sbLabel = document.getElementById('sb-theme-label');
+      if (sbIcon) sbIcon.textContent = saved === 'dark' ? '🌙' : '☀️';
+      if (sbLabel) sbLabel.textContent = saved === 'dark' ? 'Dark' : 'Light';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `
+        <span style="color: ${type === 'warning' ? 'var(--color-warning)' : 'var(--accent-primary)'};">●</span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    /* ==========================================================================
+       IDE STATUS BAR CONTROLLER
+       ========================================================================== */
+    function updateStatusBar(algoName, metrics) {
+      const sbAlgo = document.getElementById('sb-algo-text');
+      const sbProcs = document.getElementById('sb-proc-count');
+      const sbCpu = document.getElementById('sb-cpu-val');
+      const sbSpan = document.getElementById('sb-span-val');
+
+      if (sbAlgo) sbAlgo.textContent = algoName || 'Round Robin';
+      if (sbProcs) sbProcs.textContent = processes.length;
+      if (sbCpu) {
+        sbCpu.textContent = metrics.cpu + '%';
+        sbCpu.style.color = parseFloat(metrics.cpu) >= 90 ? 'var(--color-success)' : parseFloat(metrics.cpu) >= 70 ? 'var(--color-warning)' : 'var(--color-danger)';
+      }
+      if (sbSpan) sbSpan.textContent = metrics.maxCT + 'ms';
+    }
+
+    /* ==========================================================================
+       INITIALIZATION
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTheme();
+      loadPreset('basic');
+      selectAlgorithm('rr');
+
+      document.querySelectorAll('.algo-btn').forEach((button) => {
+        button.setAttribute('role', 'button');
+        button.setAttribute('tabindex', '0');
+        button.setAttribute('aria-pressed', button.classList.contains('active') ? 'true' : 'false');
+        button.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            button.click();
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
