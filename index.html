@@ -41,6 +41,7 @@
     }
     :root {
       /* Dark Theme (Default - Deep Obsidian & Electric Accents) */
+      color-scheme: dark;
       --bg-base: #07090e;
       --bg-surface: #0d121f;
       --bg-elevated: #12192c;
@@ -107,6 +108,7 @@
 
     html[data-theme="light"] {
       /* Light Theme - Arctic Studio Architecture */
+      color-scheme: light;
       --bg-base: #f4f6fb;
       --bg-surface: #ffffff;
       --bg-elevated: #edf1f8;
@@ -121,7 +123,7 @@
 
       --text-main: #0f172a;
       --text-muted: #475569;
-      --text-dim: #94a3b8;
+      --text-dim: #64748b;
       --text-inverse: #ffffff;
 
       --accent-primary: #4f46e5;
@@ -2529,7 +2531,7 @@
     }
 
     /* Quiet instrument-panel pass: flatter surfaces, fewer effects, clearer state. */
-    :root {
+    html[data-theme="dark"] {
       --bg-base: #0b0d0f;
       --bg-surface: #121619;
       --bg-elevated: #191e21;
@@ -2569,7 +2571,7 @@
 
     .brand-logo {
       background: var(--accent-primary);
-      color: #0b0d0f;
+      color: var(--text-inverse);
       box-shadow: none;
     }
 
@@ -2630,7 +2632,7 @@
     }
 
     .algo-info-card {
-      background: rgba(126, 231, 135, 0.045);
+      background: var(--accent-primary-subtle);
     }
 
     .main-viewport {
@@ -2750,14 +2752,14 @@
     .btn-run,
     .btn-run.running {
       background: var(--accent-primary);
-      color: #0b0d0f;
+      color: var(--text-inverse);
       box-shadow: none;
       animation: none;
     }
 
     .btn-run:hover {
       background: var(--accent-primary-hover);
-      box-shadow: 0 4px 12px rgba(126, 231, 135, 0.16);
+      box-shadow: var(--shadow-glow);
     }
 
     .algo-btn.active {
@@ -2797,7 +2799,7 @@
     }
 
     /* Full workspace redesign */
-    :root {
+    html[data-theme="dark"] {
       --bg-base: #0a0f0d;
       --bg-surface: #111916;
       --bg-elevated: #17211c;
@@ -2826,9 +2828,17 @@
       background-size: 32px 32px;
     }
 
+    html[data-theme="light"] body {
+      background:
+        linear-gradient(90deg, rgba(79, 70, 229, 0.025) 1px, transparent 1px),
+        linear-gradient(rgba(79, 70, 229, 0.018) 1px, transparent 1px),
+        var(--bg-base);
+      background-size: 32px 32px;
+    }
+
     .app-header {
       border-bottom: 1px solid var(--border-subtle);
-      background: rgba(10, 15, 13, 0.94);
+      background: var(--bg-glass);
     }
 
     .header-inner {
@@ -2914,7 +2924,7 @@
       min-height: 54px;
       padding: 9px 10px;
       border-radius: 8px;
-      background: rgba(23, 33, 28, 0.72);
+      background: var(--bg-elevated);
     }
 
     .algo-name {
@@ -3074,7 +3084,7 @@
     .playback-station {
       padding: 16px;
       border-radius: 12px;
-      background: rgba(17, 25, 22, 0.82);
+      background: var(--bg-surface);
       border-color: var(--border-medium);
     }
 
@@ -3106,7 +3116,7 @@
     .history-card {
       border-radius: 12px;
       padding: 16px;
-      background: rgba(17, 25, 22, 0.82);
+      background: var(--bg-surface);
       border-color: var(--border-medium);
       box-shadow: none;
     }
@@ -3114,7 +3124,7 @@
     .status-bar {
       height: 30px;
       padding: 0 18px;
-      background: #080c0a;
+      background: var(--bg-surface);
       border-top-color: var(--border-medium);
     }
 
