@@ -18,17 +18,28 @@ Develop a simulator for CPU scheduling algorithms (FCFS, SJF, Round Robin, Prior
 
 ---
 
-## 🚀 Algorithms Implemented
+## Scheduling Algorithms
 
-| Algorithm | Type | Complexity |
-|-----------|------|-----------|
-| FCFS | Non-Preemptive | O(n log n) |
-| SJF | Non-Preemptive | O(n log n) |
-| SRTF | Preemptive | O(n log n) |
-| Round Robin | Preemptive | O(n log n + number of time slices) |
-| Priority | Non-Preemptive | O(n log n) |
-| Preemptive Priority | Preemptive | O(n log n) |
-| MLFQ | Preemptive | O(n log n + number of time slices) |
+| Algorithm | Type | Selection rule |
+|-----------|------|----------------|
+| FCFS | Non-preemptive | Runs ready processes in arrival order. |
+| SJF | Non-preemptive | Chooses the ready process with the shortest burst time. |
+| SRTF | Preemptive | Chooses the ready process with the shortest remaining time. |
+| Round Robin | Preemptive | Gives each ready process a time slice set by the quantum. |
+| Priority | Non-preemptive | Chooses the ready process with the highest priority. A smaller number means higher priority. |
+| Preemptive Priority | Preemptive | A newly arrived higher-priority process can preempt the running process. |
+| MLFQ | Preemptive | Uses three feedback queues with fixed time quanta. |
+
+When a policy needs to break a tie, it prefers the earlier arrival time and
+then the lower process ID. The Gantt log records idle intervals when no
+process has arrived. In Round Robin, processes that arrive during a time
+slice join the ready queue before the unfinished process is re-queued.
+
+MLFQ uses queue quantums of 2, 4, and 8 time units. New processes enter the
+highest-priority queue. A process moves down after using its full quantum.
+A new process entering the highest-priority queue can preempt work in a
+lower queue; the interrupted process keeps its unused quantum and returns to
+the front of its queue.
 
 ---
 
