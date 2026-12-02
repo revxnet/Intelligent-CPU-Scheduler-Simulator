@@ -8,13 +8,13 @@ Develop a simulator for CPU scheduling algorithms (FCFS, SJF, Round Robin, Prior
 
 ---
 
-## 🧱 Project Modules
+## Project Modules
 
-| # | Module | Tech | Description |
-|---|--------|------|-------------|
-| M1 | **Scheduling Algorithm Engine** | Python | 7 algorithms implemented as OOP classes |
-| M2 | **Process Manager** | JavaScript | Input, validation, state management |
-| M3 | **Visualization & AI Insights** | HTML/CSS/JS | Gantt chart, metrics, AI recommendations |
+| # | Module | Files and technology | Responsibility |
+|---|--------|---------------------|----------------|
+| M1 | **User Interface** | `index.html` (HTML, CSS, JavaScript) | Collects process data, sends API requests, and displays schedules and metrics. |
+| M2 | **Flask API** | `app.py` (Python, Flask) | Validates requests, routes scheduling operations, and returns JSON results. |
+| M3 | **Scheduling Engine** | `schedulers.py` (Python) | Implements the scheduling functions, builds Gantt segments, and calculates metrics. |
 
 ---
 
