@@ -1,8 +1,8 @@
-# ⚙ Intelligent CPU Scheduler Simulator
+# Intelligent CPU Scheduler Simulator
 
 ---
 
-## 📌 Problem Statement
+## Problem Statement
 
 Develop a simulator for CPU scheduling algorithms (FCFS, SJF, Round Robin, Priority Scheduling) with real-time visualizations. The simulator should allow users to input processes with arrival times, burst times, and priorities and visualize Gantt charts and performance metrics like average waiting time and turnaround time.
 
@@ -43,32 +43,28 @@ the front of its queue.
 
 ---
 
-## 🛠 Setup & Run
+## Setup and Run
 
-### Prerequisites
+The project is pinned to Python 3.12 in `.python-version`.
+
+### Install dependencies
 ```bash
-Python 3.10+
 pip install -r requirements.txt
 ```
 
-### Run Backend
+### Start the application
 ```bash
 python app.py
-# API available at http://127.0.0.1:5000
 ```
 
 Open `http://127.0.0.1:5000` in your browser. The frontend uses the Flask API, so it should be served by the app rather than opened directly as a file.
 
-### Run Tests
+### Run tests
 ```bash
 pytest -q
 ```
 
-The API accepts workloads of up to 100 processes to keep scheduling and chart responses within a predictable size.
-
-### Deploy to Vercel
-
-Import this repository as a Vercel project and deploy it from the repository root. Vercel detects the Flask application in `app.py`; `.python-version` selects Python 3.12 for the deployment runtime. No separate frontend deployment or custom server command is needed.
+The API accepts workloads of up to 100 processes.
 
 ---
 
@@ -117,21 +113,34 @@ below 1, duplicate process IDs, and requests with more than 100 processes.
 Round Robin requires an integer quantum of at least 1. Invalid requests
 return HTTP 400 with an error message.
 
-- 🎨 **Designer-Grade Studio Interface**: Deep obsidian dark theme with radial glow lighting, refined typography (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono`), and arctic light mode.
-- ⚡ **7 Production Scheduling Algorithms**: FCFS, SJF, SRTF, Round Robin (time-shared), Priority, Preemptive Priority, and MLFQ (Adaptive 3-Queue).
-- 📊 **Multi-Track Gantt Timeline**: Unified CPU core track and individual per-process lanes with millisecond precision, interactive playhead crosshair scrubber, zoom controls (80% to 250%), and standalone vector SVG export.
-- 🖥️ **Hardware Cockpit & Simulator**: Visual CPU Core 0 silicon socket, live FIFO/Priority Ready Queue pipeline, Terminated thread pool, execution lanes, and real-time kernel event console ticker.
-- 📈 **Metrics dashboard**: Average Waiting Time, Turnaround Time, Response Time, CPU Utilization, and Throughput, with a per-process turnaround and waiting-time chart.
-- 🏆 **Multi-Algorithm Benchmark**: Simultaneous parallel execution of all 7 algorithms with vertically stacked mini-Gantt charts and gold/silver/bronze podium rank cards.
-- 🧠 **System Analysis & Diagnostics**: Automatic convoy effect detection, starvation vulnerability alerts, and dynamic algorithmic recommendations with 1-click engine application.
-- ⌨️ **Command Palette (`Ctrl+K` / `⌘K`)**: Raycast-style instant search modal to jump to any algorithm, load workload presets, toggle themes, or export data.
-- 🔊 **Web Audio Synthesizer**: Subtle synthesized sound effects and simulation chimes with instant mute toggle.
-- 💾 **Session History & Workload Presets**: Persistent local storage run log with 1-click workload restoration, plus standard, convoy trap, starvation test, and burst mix presets.
-- 🧪 **Unit Tested Backend**: Pytest tests cover scheduler behavior and API validation.
+## Features
 
----
+- Enter, edit, and remove process workloads in the browser.
+- Run FCFS, SJF, SRTF, Round Robin, Priority, Preemptive Priority, and MLFQ.
+- View a Gantt chart with idle intervals, zoom, and playback controls.
+- Review per-process completion, turnaround, and waiting times.
+- Compare all seven algorithms; the measured recommendation uses average waiting time and then average turnaround time as its tie-break.
+- Save and restore simulation history in browser local storage.
+- Load built-in sample workloads for comparison.
 
-## 📄 License & Documentation
-IntelliSched Pro is an educational CPU Scheduling Simulator designed for computer science instruction, operating systems analysis, and algorithmic performance benchmarking.
+## Project Structure
+
+```text
+Intelligent-CPU-Scheduler-Simulator/
+|-- .gitignore
+|-- .python-version
+|-- README.md
+|-- app.py
+|-- index.html
+|-- pytest.ini
+|-- requirements.txt
+|-- schedulers.py
+`-- tests/
+    |-- test_api.py
+    `-- test_schedulers.py
+```
+
+This project is an educational simulator. It does not schedule real
+operating-system processes or control CPU hardware.
 
 
