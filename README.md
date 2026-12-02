@@ -72,9 +72,14 @@ Import this repository as a Vercel project and deploy it from the repository roo
 
 ---
 
-## 📡 API Reference
+## API Reference
 
-### POST `/api/schedule`
+### `POST /api/schedule`
+
+Runs one scheduling algorithm. The request contains an `algorithm` string,
+a non-empty `processes` list, and a `quantum` for Round Robin. Each process
+uses the fields `pid`, `arrival_time`, `burst_time`, and `priority`.
+
 ```json
 {
   "algorithm": "fcfs",
@@ -85,32 +90,32 @@ Import this repository as a Vercel project and deploy it from the repository roo
 }
 ```
 
-### GET `/api/algorithms`
-Returns list of all available algorithms.
+The response contains:
 
-### GET `/api/health`
-Health check.
+- `gantt_log`: execution segments with `pid`, `start_time`, and `end_time`.
+  A `null` `pid` represents an idle interval.
+- `results`: completion, turnaround, and waiting times for each process.
+- `metrics`: average waiting time, average turnaround time, CPU utilization,
+  throughput, and context switches.
 
----
+### `POST /api/compare`
 
-## 📁 Project Structure
+Runs all seven algorithms for the same workload. The response includes the
+selected algorithm result and a `gantt_log` and `metrics` object for each
+algorithm.
 
-```
-intellisched/
-├── app.py                    ← Flask API routes
-├── schedulers.py             ← Scheduling algorithms and metrics
-├── index.html                ← Frontend UI
-├── tests/
-│   ├── test_api.py           ← Flask API tests
-│   └── test_schedulers.py    ← Scheduler tests
-├── requirements.txt
-├── .python-version
-└── README.md
-```
+### `GET /api/algorithms` and `GET /api/health`
 
----
+The first route returns the supported algorithm IDs and types. The second
+returns a simple service health status.
 
-## 📊 Features & Studio Pro Capabilities
+### Validation
+
+The API rejects invalid JSON, unknown algorithms, empty process lists,
+missing or non-integer process fields, negative arrival times, burst times
+below 1, duplicate process IDs, and requests with more than 100 processes.
+Round Robin requires an integer quantum of at least 1. Invalid requests
+return HTTP 400 with an error message.
 
 - 🎨 **Designer-Grade Studio Interface**: Deep obsidian dark theme with radial glow lighting, refined typography (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono`), and arctic light mode.
 - ⚡ **7 Production Scheduling Algorithms**: FCFS, SJF, SRTF, Round Robin (time-shared), Priority, Preemptive Priority, and MLFQ (Adaptive 3-Queue).
