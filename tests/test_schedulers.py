@@ -59,6 +59,17 @@ class TestSJF:
         assert result.results[1].waiting_time == 3
         assert result.results[2].waiting_time == 0
 
+    def test_sjf_breaks_equal_burst_ties_by_arrival_then_pid(self):
+        result = run_schedule(
+            schedule_sjf,
+            [(9, 2, 2, 1), (4, 0, 2, 1), (2, 0, 2, 1), (1, 0, 4, 1)],
+        )
+
+        assert [
+            (segment.pid, segment.start_time, segment.end_time)
+            for segment in result.gantt_log
+        ] == [(2, 0, 2), (4, 2, 4), (9, 4, 6), (1, 6, 10)]
+
     def test_sjf_empty(self):
         result = schedule_sjf([])
         assert result.gantt_log == []
@@ -70,6 +81,14 @@ class TestSRTF:
         result = run_schedule(schedule_srtf, [(1, 0, 5, 1), (2, 1, 2, 1)])
         assert result.results[2].completion_time == 3
         assert result.results[1].completion_time == 7
+
+    def test_srtf_keeps_earlier_arrival_when_remaining_times_tie(self):
+        result = run_schedule(schedule_srtf, [(9, 0, 4, 1), (4, 1, 3, 1)])
+
+        assert [
+            (segment.pid, segment.start_time, segment.end_time)
+            for segment in result.gantt_log
+        ] == [(9, 0, 4), (4, 4, 7)]
 
     def test_srtf_empty(self):
         result = schedule_srtf([])
@@ -110,6 +129,17 @@ class TestPriority:
         assert result.results[2].completion_time == 3
         assert result.results[1].completion_time == 6
 
+    def test_priority_breaks_equal_priority_ties_by_arrival_then_pid(self):
+        result = run_schedule(
+            schedule_priority,
+            [(9, 2, 2, 1), (4, 0, 2, 1), (2, 0, 1, 1)],
+        )
+
+        assert [
+            (segment.pid, segment.start_time, segment.end_time)
+            for segment in result.gantt_log
+        ] == [(2, 0, 1), (4, 1, 3), (9, 3, 5)]
+
     def test_priority_empty(self):
         result = schedule_priority([])
         assert result.gantt_log == []
@@ -124,6 +154,17 @@ class TestPreemptivePriority:
         )
         assert result.results[1].completion_time == 3
         assert result.results[2].completion_time == 5
+
+    def test_preemptive_priority_keeps_earlier_arrival_on_priority_tie(self):
+        result = run_schedule(
+            schedule_preemptive_priority,
+            [(9, 0, 4, 2), (4, 1, 2, 2)],
+        )
+
+        assert [
+            (segment.pid, segment.start_time, segment.end_time)
+            for segment in result.gantt_log
+        ] == [(9, 0, 4), (4, 4, 6)]
 
     def test_preemptive_priority_empty(self):
         result = schedule_preemptive_priority([])

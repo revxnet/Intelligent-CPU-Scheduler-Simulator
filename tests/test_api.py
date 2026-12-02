@@ -39,6 +39,64 @@ def test_schedule_returns_named_gantt_and_metric_fields(client):
     assert data['metrics']['average_waiting_time'] == 0
 
 
+def test_compare_returns_all_algorithms_in_one_response(client):
+    response = client.post(
+        '/api/compare',
+        json={
+            'algorithm': 'rr',
+            'processes': valid_processes(),
+            'quantum': 2,
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.get_json()
+    algorithms = data['algorithms']
+    assert set(algorithms) == {
+        'fcfs',
+        'sjf',
+        'srtf',
+        'rr',
+        'priority',
+        'pp',
+        'mlfq',
+    }
+    assert algorithms['rr']['gantt_log'] == [
+        {'pid': 1, 'start_time': 0, 'end_time': 3}
+    ]
+    assert algorithms['rr']['metrics']['average_waiting_time'] == 0
+    assert data['selected']['results']['1']['completion_time'] == 3
+
+
+@pytest.mark.parametrize('quantum', [0, -1, '2', True])
+def test_compare_rejects_invalid_quantum(client, quantum):
+    response = client.post(
+        '/api/compare',
+        json={
+            'algorithm': 'rr',
+            'processes': valid_processes(),
+            'quantum': quantum,
+        },
+    )
+
+    assert response.status_code == 400
+    assert 'error' in response.get_json()
+
+
+def test_compare_rejects_unknown_selected_algorithm(client):
+    response = client.post(
+        '/api/compare',
+        json={
+            'algorithm': 'unknown',
+            'processes': valid_processes(),
+            'quantum': 2,
+        },
+    )
+
+    assert response.status_code == 400
+    assert 'error' in response.get_json()
+
+
 def test_schedule_rejects_missing_json_body(client):
     response = client.post('/api/schedule')
 
@@ -113,3 +171,44 @@ def test_schedule_rejects_invalid_input(client, payload):
 
     assert response.status_code == 400
     assert 'error' in response.get_json()
+
+
+@pytest.mark.parametrize('endpoint', ['/api/schedule', '/api/compare'])
+def test_api_rejects_more_than_100_processes(client, endpoint):
+    processes = [
+        {
+            'pid': pid,
+            'arrival_time': 0,
+            'burst_time': 1,
+            'priority': 1,
+        }
+        for pid in range(1, 102)
+    ]
+    response = client.post(
+        endpoint,
+        json={'algorithm': 'fcfs', 'processes': processes, 'quantum': 2},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()['error'] == (
+        'The process list cannot contain more than 100 processes.'
+    )
+
+
+def test_schedule_accepts_exactly_100_processes(client):
+    processes = [
+        {
+            'pid': pid,
+            'arrival_time': 0,
+            'burst_time': 1,
+            'priority': 1,
+        }
+        for pid in range(1, 101)
+    ]
+    response = client.post(
+        '/api/schedule',
+        json={'algorithm': 'fcfs', 'processes': processes},
+    )
+
+    assert response.status_code == 200
+    assert len(response.get_json()['results']) == 100

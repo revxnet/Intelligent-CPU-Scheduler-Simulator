@@ -23,12 +23,12 @@ Develop a simulator for CPU scheduling algorithms (FCFS, SJF, Round Robin, Prior
 | Algorithm | Type | Complexity |
 |-----------|------|-----------|
 | FCFS | Non-Preemptive | O(n log n) |
-| SJF | Non-Preemptive | O(n²) |
-| SRTF | Preemptive | O(n²) |
-| Round Robin | Preemptive | O(n × T/q) |
-| Priority | Non-Preemptive | O(n²) |
-| Preemptive Priority | Preemptive | O(n²) |
-| **MLFQ** | **Intelligent** | O(n log n) |
+| SJF | Non-Preemptive | O(n log n) |
+| SRTF | Preemptive | O(n log n) |
+| Round Robin | Preemptive | O(n log n + number of time slices) |
+| Priority | Non-Preemptive | O(n log n) |
+| Preemptive Priority | Preemptive | O(n log n) |
+| MLFQ | Preemptive | O(n log n + number of time slices) |
 
 ---
 
@@ -37,7 +37,7 @@ Develop a simulator for CPU scheduling algorithms (FCFS, SJF, Round Robin, Prior
 ### Prerequisites
 ```bash
 Python 3.10+
-pip install flask flask-cors pytest
+pip install -r requirements.txt
 ```
 
 ### Run Backend
@@ -46,13 +46,18 @@ python app.py
 # API available at http://127.0.0.1:5000
 ```
 
-### Open Frontend
-Open `index.html` in your browser, or access via `http://127.0.0.1:5000`
+Open `http://127.0.0.1:5000` in your browser. The frontend uses the Flask API, so it should be served by the app rather than opened directly as a file.
 
 ### Run Tests
 ```bash
-pytest tests/test_schedulers.py -v
+pytest -q
 ```
+
+The API accepts workloads of up to 100 processes to keep scheduling and chart responses within a predictable size.
+
+### Deploy to Vercel
+
+Import this repository as a Vercel project and deploy it from the repository root. Vercel detects the Flask application in `app.py`; `.python-version` selects Python 3.12 for the deployment runtime. No separate frontend deployment or custom server command is needed.
 
 ---
 
@@ -65,7 +70,7 @@ pytest tests/test_schedulers.py -v
   "processes": [
     {"pid": 1, "arrival_time": 0, "burst_time": 6, "priority": 3}
   ],
-  "time_quantum": 2
+  "quantum": 2
 }
 ```
 
@@ -81,11 +86,14 @@ Health check.
 
 ```
 intellisched/
-├── app.py                    ← Flask API + all schedulers (Module 1)
-├── index.html                ← Frontend UI (Module 2 & 3)
+├── app.py                    ← Flask API routes
+├── schedulers.py             ← Scheduling algorithms and metrics
+├── index.html                ← Frontend UI
 ├── tests/
-│   └── test_schedulers.py    ← Pytest unit tests
+│   ├── test_api.py           ← Flask API tests
+│   └── test_schedulers.py    ← Scheduler tests
 ├── requirements.txt
+├── .python-version
 └── README.md
 ```
 
@@ -103,7 +111,7 @@ intellisched/
 - ⌨️ **Command Palette (`Ctrl+K` / `⌘K`)**: Raycast-style instant search modal to jump to any algorithm, load workload presets, toggle themes, or export data.
 - 🔊 **Web Audio Synthesizer**: Subtle synthesized sound effects and simulation chimes with instant mute toggle.
 - 💾 **Session History & Workload Presets**: Persistent local storage run log with 1-click workload restoration, plus standard, convoy trap, starvation test, and burst mix presets.
-- 🧪 **Unit Tested Backend**: Pytest test suite with 21 unit tests covering all edge cases (100% pass rate).
+- 🧪 **Unit Tested Backend**: Pytest tests cover scheduler behavior and API validation.
 
 ---
 

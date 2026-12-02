@@ -492,6 +492,33 @@
       transform: translateY(0);
     }
 
+    .btn-run:disabled {
+      cursor: wait;
+      transform: none;
+    }
+
+    .btn-run-spinner {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: runButtonSpin 0.7s linear infinite;
+    }
+
+    .btn-run.loading .btn-run-icon {
+      display: none;
+    }
+
+    .btn-run.loading .btn-run-spinner {
+      display: inline-block;
+    }
+
+    @keyframes runButtonSpin {
+      to { transform: rotate(360deg); }
+    }
+
     .btn-run-kbd {
       font-size: var(--font-size-label);
       background: rgba(0, 0, 0, 0.25);
@@ -992,6 +1019,29 @@
       border-left: 1px solid var(--border-subtle);
     }
 
+    .btn-zoom:disabled {
+      color: var(--text-dim);
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .gantt-step-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      padding: 0 5px;
+      border-left: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--font-size-label);
+      white-space: nowrap;
+    }
+
+    .gantt-step-count + .btn-zoom {
+      border-left: 1px solid var(--border-subtle);
+    }
+
     /* Canvas / Tracks Scrollport */
     .gantt-canvas-wrap {
       overflow-x: auto;
@@ -1010,6 +1060,16 @@
       width: 100%;
       min-width: 100%;
       position: relative;
+    }
+
+    .gantt-empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
     }
 
     /* Vertical hover crosshair / playhead */
@@ -1092,6 +1152,17 @@
       overflow: hidden;
       border-right: 1px solid rgba(0, 0, 0, 0.3);
       user-select: none;
+    }
+
+    .gantt-block.gantt-segment-pending {
+      opacity: 0;
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    .gantt-block.gantt-segment-visible {
+      opacity: 1;
+      transform: scaleX(1);
     }
 
     .gantt-block:hover {
@@ -3404,6 +3475,20 @@
         padding: 12px;
       }
     }
+
+    @media (hover: hover) {
+      button:not(:disabled):hover,
+      .tab-item:hover,
+      .algo-btn:not(.active):hover,
+      .preset-btn:hover,
+      .card:hover,
+      .history-card:hover,
+      .kpi-card:hover,
+      .analysis-card:hover,
+      .bench-card:hover {
+        filter: brightness(1.04);
+      }
+    }
   </style>
 </head>
 <body>
@@ -3433,7 +3518,7 @@
       <!-- Live Telemetry Pill -->
       <div class="telemetry-pill">
         <span class="pulse-dot"></span>
-        <span id="telemetry-status-text">Ready · Round Robin (q=2)</span>
+        <span id="telemetry-status-text">Ready · Run Simulation to generate chart</span>
       </div>
 
       <div class="header-actions">
@@ -3484,13 +3569,14 @@
 
       <!-- Action Card -->
       <div class="card action-bar">
-        <button class="btn-run" onclick="triggerSimulationWithAudio()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-          <span>RUN SIMULATION</span>
+        <button class="btn-run" id="run-simulation-btn" onclick="triggerSimulationWithAudio()">
+          <svg class="btn-run-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span class="btn-run-spinner" aria-hidden="true"></span>
+          <span id="run-simulation-label">RUN SIMULATION</span>
           <span class="btn-run-kbd">Enter</span>
         </button>
         <div class="action-sub-row">
-          <button class="btn-secondary" onclick="addProcess()">
+          <button class="btn-secondary" id="btn-add-process" onclick="addProcess()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             Add Process
           </button>
@@ -3585,7 +3671,7 @@
             <div style="font-size: 0.7rem; color: var(--text-dim);">Slice duration per scheduling tick</div>
           </div>
           <div class="quantum-input-wrap">
-            <input type="number" id="input-quantum" class="quantum-input" min="1" max="50" value="2" onchange="runSimulation()" />
+            <input type="number" id="input-quantum" class="quantum-input" min="1" max="50" value="2" onchange="clearGanttChart()" />
             <span style="font-size: 0.75rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">ms</span>
           </div>
         </div>
@@ -3681,14 +3767,22 @@
           <div class="gantt-header">
             <div class="gantt-title-wrap">
               <h2 id="gantt-title">Execution Timeline — Round Robin</h2>
-              <div class="gantt-subtitle">Hover a slice for timing details. Use the live view to step through each decision.</div>
+              <div class="gantt-subtitle">Use the step arrows to move through each process execution segment.</div>
             </div>
 
             <div class="gantt-tools">
+              <div class="zoom-btn-group" aria-label="Step through Gantt chart">
+                <button class="btn-zoom" id="gantt-step-back" type="button" aria-label="Previous Gantt step" onclick="stepGantt(-1)">&lt;</button>
+                <span class="gantt-step-count" id="gantt-step-count" aria-live="polite">0 / 0</span>
+                <button class="btn-zoom" id="gantt-step-forward" type="button" aria-label="Next Gantt step" onclick="stepGantt(1)">&gt;</button>
+              </div>
+
               <div class="zoom-btn-group">
-                <button class="btn-zoom" onclick="adjustGanttZoom(0.8)">−</button>
-                <button class="btn-zoom" onclick="adjustGanttZoom(1.0)">100%</button>
-                <button class="btn-zoom" onclick="adjustGanttZoom(1.25)">+</button>
+                <button class="btn-zoom" type="button" aria-label="Zoom out" title="Zoom out" onclick="adjustGanttZoom(0.8)">−</button>
+                <button class="btn-zoom" type="button" aria-label="Reset zoom" title="Reset zoom" onclick="adjustGanttZoom(1.0)">
+                  <span id="gantt-zoom-label" aria-live="polite">100%</span>
+                </button>
+                <button class="btn-zoom" type="button" aria-label="Zoom in" title="Zoom in" onclick="adjustGanttZoom(1.25)">+</button>
               </div>
 
               <span class="telemetry-pill" id="gantt-total-time-pill" style="font-family: 'JetBrains Mono', monospace;">
@@ -4045,6 +4139,7 @@
        GLOBAL STATE & CONFIGURATION
        ========================================================================== */
     let currentAlgorithm = 'rr';
+    const MAX_PROCESS_COUNT = 100;
     let processCounter = 1;
     let processes = [];
     let showPriorityColumn = false;
@@ -4054,7 +4149,11 @@
     let ganttZoomLevel = 1.0;
     let audioEnabled = true;
     let scheduleRequestId = 0;
-    let comparisonRequestId = 0;
+    let runButtonResetTimeout = null;
+    let ganttSegmentCount = 0;
+    let ganttStepPosition = 0;
+    let ganttReplayRequestId = 0;
+    let ganttChartReady = false;
 
     // Curated Process Palette
     const PALETTE = [
@@ -4122,28 +4221,26 @@
       }
     };
 
-    async function requestSchedule(algorithm, processList, quantum) {
+    function toApiProcesses(processList) {
+      return processList.map(process => ({
+        pid: process.id,
+        arrival_time: process.at,
+        burst_time: process.bt,
+        priority: process.pr
+      }));
+    }
+
+    async function postSchedulerRequest(endpoint, payload) {
       let response;
       try {
-        response = await fetch('/api/schedule', {
+        response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            algorithm,
-            processes: processList.map(process => ({
-              pid: process.id,
-              arrival_time: process.at,
-              burst_time: process.bt,
-              priority: process.pr
-            })),
-            quantum
-          })
+          body: JSON.stringify(payload)
         });
       } catch (error) {
         if (error instanceof TypeError) {
-          throw new Error(
-            'Could not reach the scheduler API. Start Flask and open this page from its address (for example, http://127.0.0.1:5000/).'
-          );
+          throw new Error('Could not reach the scheduler API. Check the connection and try again.');
         }
         throw error;
       }
@@ -4162,25 +4259,37 @@
       return data;
     }
 
+    function requestSimulation(algorithm, processList, quantum) {
+      return postSchedulerRequest('/api/compare', {
+        algorithm,
+        processes: toApiProcesses(processList),
+        quantum
+      });
+    }
+
     function buildDisplayData(scheduleData, processList) {
       const processResults = {};
-      const ganttLog = scheduleData.gantt_log.map(segment => ({
-        id: segment.pid === null ? -1 : segment.pid,
-        start: segment.start_time,
-        end: segment.end_time
-      }));
+      const firstStartByPid = new Map();
+      const ganttLog = scheduleData.gantt_log.map(segment => {
+        if (segment.pid !== null && !firstStartByPid.has(segment.pid)) {
+          firstStartByPid.set(segment.pid, segment.start_time);
+        }
+        return {
+          id: segment.pid === null ? -1 : segment.pid,
+          start: segment.start_time,
+          end: segment.end_time
+        };
+      });
 
       processList.forEach(process => {
-        const firstSegment = scheduleData.gantt_log.find(
-          segment => segment.pid === process.id
-        );
+        const firstStartTime = firstStartByPid.get(process.id);
         const apiResult = scheduleData.results[process.id];
         processResults[process.id] = {
           ct: apiResult.completion_time,
           tat: apiResult.turnaround_time,
           wt: apiResult.waiting_time,
-          st: firstSegment ? firstSegment.start_time : 0,
-          rt: firstSegment ? firstSegment.start_time - process.at : 0
+          st: firstStartTime === undefined ? 0 : firstStartTime,
+          rt: firstStartTime === undefined ? 0 : firstStartTime - process.at
         };
       });
 
@@ -4231,6 +4340,9 @@
       }
       if (!Array.isArray(processList) || processList.length === 0) {
         return 'Add at least one process before running the schedule.';
+      }
+      if (processList.length > MAX_PROCESS_COUNT) {
+        return `A workload can contain at most ${MAX_PROCESS_COUNT} processes.`;
       }
 
       const processIds = new Set();
@@ -4291,7 +4403,42 @@
     function triggerSimulationWithAudio() {
       playTone(440, 'triangle', 0.12, 0.1);
       setTimeout(() => playTone(660, 'sine', 0.15, 0.1), 80);
-      runSimulation();
+      runSimulation({ animateGantt: true });
+    }
+
+    function setSimulationStatus(message) {
+      document.getElementById('telemetry-status-text').textContent = message;
+    }
+
+    function updateRunButton(state, requestId) {
+      if (requestId !== undefined && requestId !== scheduleRequestId) return;
+
+      const button = document.getElementById('run-simulation-btn');
+      const label = document.getElementById('run-simulation-label');
+      const shortcut = button.querySelector('.btn-run-kbd');
+      const labels = {
+        idle: 'RUN SIMULATION',
+        loading: 'GENERATING GANTT CHART...',
+        error: 'RETRY SIMULATION',
+        invalid: 'CHECK INPUT'
+      };
+
+      clearTimeout(runButtonResetTimeout);
+      button.classList.toggle('loading', state === 'loading');
+      button.disabled = state === 'loading';
+      button.setAttribute('aria-busy', String(state === 'loading'));
+      label.textContent = labels[state];
+      shortcut.hidden = state !== 'idle';
+      document.getElementById('gantt-step-back').disabled =
+        state === 'loading' || !ganttChartReady || ganttStepPosition === 0;
+      document.getElementById('gantt-step-forward').disabled =
+        state === 'loading' || (ganttChartReady && ganttStepPosition === ganttSegmentCount);
+
+      if (state === 'error' || state === 'invalid') {
+        runButtonResetTimeout = setTimeout(() => {
+          updateRunButton('idle', requestId);
+        }, 1600);
+      }
     }
 
     /* ==========================================================================
@@ -4334,7 +4481,7 @@
         updatePriorityColumnUI();
       }
 
-      runSimulation();
+      clearGanttChart();
     }
 
     function togglePriorityCol() {
@@ -4351,10 +4498,14 @@
     }
 
     function addProcess(at = 0, bt = 4, pr = 1) {
+      if (processes.length >= MAX_PROCESS_COUNT) {
+        showToast(`A workload can contain at most ${MAX_PROCESS_COUNT} processes.`, 'warning');
+        return;
+      }
       const newPid = processCounter++;
       processes.push({ id: newPid, at, bt, pr });
       renderProcessInputs();
-      runSimulation();
+      clearGanttChart();
       showToast(`Process P${newPid} added`, 'info');
       playTone(520, 'sine', 0.08);
     }
@@ -4366,7 +4517,7 @@
       }
       processes = processes.filter(p => p.id !== pid);
       renderProcessInputs();
-      runSimulation();
+      clearGanttChart();
       playTone(320, 'triangle', 0.08);
     }
 
@@ -4374,7 +4525,7 @@
       const p = processes.find(x => x.id === pid);
       if (p) {
         p[field] = value.trim() === '' ? null : Number(value);
-        runSimulation();
+        clearGanttChart();
       }
     }
 
@@ -4382,6 +4533,11 @@
       const tbody = document.getElementById('proc-table-body');
       tbody.innerHTML = '';
       document.getElementById('proc-count-badge').textContent = processes.length;
+      const addProcessButton = document.getElementById('btn-add-process');
+      addProcessButton.disabled = processes.length >= MAX_PROCESS_COUNT;
+      addProcessButton.title = addProcessButton.disabled
+        ? `A workload can contain at most ${MAX_PROCESS_COUNT} processes.`
+        : 'Add a process to the workload';
 
       processes.forEach((p, idx) => {
         const color = PALETTE[idx % PALETTE.length];
@@ -4409,7 +4565,7 @@
         processes.push({ id: processCounter++, at, bt, pr });
       }
       renderProcessInputs();
-      runSimulation();
+      clearGanttChart();
       showToast(`Generated random ${count}-process workload`, 'info');
       playTone(600, 'sine', 0.1);
     }
@@ -4426,7 +4582,7 @@
       processCounter = 1;
       processes = set.map(([at, bt, pr]) => ({ id: processCounter++, at, bt, pr }));
       renderProcessInputs();
-      runSimulation();
+      clearGanttChart();
       showToast(`Loaded ${key.toUpperCase()} preset scenario`, 'info');
     }
 
@@ -4448,12 +4604,6 @@
 
       if (tabId === 'gantt') requestAnimationFrame(applyGanttZoom);
       if (tabId === 'history') renderHistory();
-      if (tabId === 'compare') {
-        const quantum = Number(document.getElementById('input-quantum').value);
-        const validationError = validateScheduleInput(processes, currentAlgorithm, quantum);
-        if (validationError) showScheduleError(validationError);
-        else renderBenchmarkComparison(processes, quantum);
-      }
       playTone(480, 'sine', 0.05, 0.04);
     }
 
@@ -4474,22 +4624,33 @@
     /* ==========================================================================
        MAIN RUNNER & RENDERING PIPELINE
        ========================================================================== */
-    async function runSimulation() {
+    async function runSimulation({
+      animateGantt = false,
+      initialStep = null,
+      saveHistory = true
+    } = {}) {
       const requestId = ++scheduleRequestId;
+      updateRunButton('loading', requestId);
+      setSimulationStatus('Generating Gantt chart...');
       const quantum = Number(document.getElementById('input-quantum').value);
       const validationError = validateScheduleInput(processes, currentAlgorithm, quantum);
       if (validationError) {
-        comparisonRequestId++;
-        document.getElementById('telemetry-status-text').textContent = 'Input needs correction';
+        setGanttStep(0);
+        updateRunButton('invalid', requestId);
+        setSimulationStatus('Input needs correction');
         showScheduleError(validationError);
         return;
       }
 
       try {
-        const scheduleData = await requestSchedule(currentAlgorithm, processes, quantum);
+        const simulationData = await requestSimulation(
+          currentAlgorithm,
+          processes,
+          quantum
+        );
         if (requestId !== scheduleRequestId) return;
 
-        const displayData = buildDisplayData(scheduleData, processes);
+        const displayData = buildDisplayData(simulationData.selected, processes);
         const result = displayData.result;
         const metrics = displayData.metrics;
         activeSimulationResult = {
@@ -4501,22 +4662,33 @@
         clearScheduleError();
 
         const algoName = ALGO_METADATA[currentAlgorithm].name;
-        document.getElementById('telemetry-status-text').textContent =
-          `Ready · ${algoName} (${processes.length}P · ${metrics.maxCT}ms)`;
+        setSimulationStatus(
+          `Ready · ${algoName} (${processes.length}P · ${metrics.maxCT}ms)`
+        );
 
-        renderGanttChart(result.log, processes, currentAlgorithm);
+        const revealSegments = animateGantt || initialStep !== null;
+        renderGanttChart(result.log, processes, currentAlgorithm, revealSegments);
+        if (initialStep !== null) setGanttStep(initialStep);
         renderMetricsDashboard(metrics, result.res, processes);
         renderDataTable(result.res, processes);
         renderAnalysis(result.res, processes, currentAlgorithm);
-        renderBenchmarkComparison(processes, quantum, currentAlgorithm);
-        saveRunToHistory(currentAlgorithm, processes, quantum, result.log, metrics);
+        renderBenchmarkComparison(simulationData, currentAlgorithm);
+        if (saveHistory) {
+          saveRunToHistory(currentAlgorithm, processes, quantum, result.log, metrics);
+        }
         initLiveSimulation(result.log, result.res, processes);
         updateStatusBar(algoName, metrics);
+        if (animateGantt) {
+          await revealGanttSegments(result.log.length, requestId);
+          if (requestId !== scheduleRequestId) return;
+        }
+        updateRunButton('idle', requestId);
+        setGanttStep(ganttStepPosition);
       } catch (error) {
         if (requestId !== scheduleRequestId) return;
 
-        document.getElementById('telemetry-status-text').textContent =
-          'Schedule request failed';
+        updateRunButton('error', requestId);
+        setSimulationStatus('Schedule request failed');
         showScheduleError(error instanceof Error ? error.message : String(error));
       }
     }
@@ -4528,8 +4700,72 @@
       if (factor === 1.0) ganttZoomLevel = 1.0;
       else ganttZoomLevel = Math.max(0.6, Math.min(2.5, ganttZoomLevel * factor));
 
+      document.getElementById('gantt-zoom-label').textContent =
+        `${Math.round(ganttZoomLevel * 100)}%`;
       applyGanttZoom();
       showToast(`Zoom: ${Math.round(ganttZoomLevel * 100)}%`, 'info');
+    }
+
+    function setGanttStep(stepPosition) {
+      ganttStepPosition = Math.max(0, Math.min(ganttSegmentCount, stepPosition));
+
+      document.querySelectorAll(
+        '#gantt-tracks .gantt-block[data-segment-index]'
+      ).forEach(segment => {
+        const isVisible = Number(segment.dataset.segmentIndex) < ganttStepPosition;
+        segment.classList.toggle('gantt-segment-pending', !isVisible);
+        segment.classList.toggle('gantt-segment-visible', isVisible);
+      });
+
+      document.getElementById('gantt-step-count').textContent =
+        `${ganttStepPosition} / ${ganttSegmentCount}`;
+      document.getElementById('gantt-step-back').disabled =
+        document.getElementById('run-simulation-btn').disabled ||
+        !ganttChartReady ||
+        ganttStepPosition === 0;
+      document.getElementById('gantt-step-forward').disabled =
+        !ganttChartReady
+          ? document.getElementById('run-simulation-btn').disabled
+          : ganttStepPosition === ganttSegmentCount;
+    }
+
+    function stepGantt(direction) {
+      if (document.getElementById('run-simulation-btn').disabled) return;
+      if (!ganttChartReady) {
+        if (direction > 0) runSimulation({ initialStep: 1 });
+        return;
+      }
+
+      ganttReplayRequestId++;
+      setGanttStep(ganttStepPosition + direction);
+    }
+
+    function clearGanttChart() {
+      scheduleRequestId++;
+      ganttReplayRequestId++;
+      ganttSegmentCount = 0;
+      ganttChartReady = false;
+      activeSimulationResult = null;
+      updateRunButton('idle', scheduleRequestId);
+      clearScheduleError();
+
+      const tracks = document.getElementById('gantt-tracks');
+      tracks.innerHTML = `
+        <div class="gantt-empty-state">
+          Click Run Simulation or &gt; to generate the schedule.
+        </div>
+      `;
+      document.getElementById('gantt-ruler-axis').innerHTML = '';
+      document.getElementById('gantt-legend').innerHTML = '';
+      document.getElementById('gantt-title').textContent =
+        `Execution Timeline — ${ALGO_METADATA[currentAlgorithm].name}`;
+      document.getElementById('gantt-total-time-pill').textContent =
+        'Total Span: --';
+      setSimulationStatus('Ready · Run Simulation to generate chart');
+      updateStatusBar(ALGO_METADATA[currentAlgorithm].name, null);
+      renderDataTable(null, processes);
+      setGanttStep(0);
+      applyGanttZoom();
     }
 
     function applyGanttZoom() {
@@ -4559,31 +4795,46 @@
 
     window.addEventListener('resize', applyGanttZoom);
 
-    function renderGanttChart(log, ps, algoKey) {
+    function renderGanttChart(log, ps, algoKey, animateSegments = false) {
       const container = document.getElementById('gantt-tracks');
       const ruler = document.getElementById('gantt-ruler-axis');
       const legend = document.getElementById('gantt-legend');
+      ganttReplayRequestId++;
+      ganttSegmentCount = log.length;
       container.innerHTML = '';
       ruler.innerHTML = '';
       legend.innerHTML = '';
 
       const totalTime = log.length ? log[log.length - 1].end : 0;
+      const processColorByPid = new Map(
+        ps.map((process, index) => [process.id, PALETTE[index % PALETTE.length]])
+      );
+      const segmentsByPid = new Map(ps.map(process => [process.id, []]));
+      log.forEach((segment, segmentIndex) => {
+        const processSegments = segmentsByPid.get(segment.id);
+        if (processSegments) processSegments.push([segment, segmentIndex]);
+      });
+      ganttChartReady = totalTime > 0;
       document.getElementById('gantt-total-time-pill').textContent = `Total Span: ${totalTime}ms`;
       document.getElementById('gantt-title').textContent = `Execution Timeline — ${ALGO_METADATA[algoKey].name}`;
 
-      if (totalTime === 0) return;
+      if (totalTime === 0) {
+        setGanttStep(0);
+        return;
+      }
 
       // 1. Unified CPU Lane
       const cpuRow = document.createElement('div');
       cpuRow.className = 'gantt-track-row master';
       let cpuBlocksHtml = '';
 
-      log.forEach(seg => {
+      log.forEach((seg, segmentIndex) => {
         const widthPct = ((seg.end - seg.start) / totalTime) * 100;
         const dur = seg.end - seg.start;
+        const segmentClass = animateSegments ? ' gantt-segment-pending' : '';
         if (seg.id === -1) {
           cpuBlocksHtml += `
-            <div class="gantt-block idle" style="width: ${widthPct}%;" 
+            <div class="gantt-block idle${segmentClass}" data-segment-index="${segmentIndex}" style="width: ${widthPct}%;"
                  onmouseenter="showGanttTip(event, 'CPU Core Idle', 'Span: [${seg.start} → ${seg.end}]ms<br>Duration: ${dur}ms<br>Status: Ready queue starved')" 
                  onmouseleave="hideGanttTip()">
               <span>IDLE</span>
@@ -4591,9 +4842,9 @@
             </div>
           `;
         } else {
-          const color = getProcessColor(seg.id);
+          const color = processColorByPid.get(seg.id) || '#94a3b8';
           cpuBlocksHtml += `
-            <div class="gantt-block" style="width: ${widthPct}%; background: ${color};" 
+            <div class="gantt-block${segmentClass}" data-segment-index="${segmentIndex}" style="width: ${widthPct}%; background: ${color};"
                  onmouseenter="showGanttTip(event, 'Process P${seg.id}', 'Slice: [${seg.start} → ${seg.end}]ms<br>Burst Slice: ${dur}ms<br>State: Running on Core 0')" 
                  onmouseleave="hideGanttTip()">
               <span>P${seg.id}</span>
@@ -4618,17 +4869,16 @@
         let trackHtml = '';
         let currentPos = 0;
 
-        const processSegments = log.filter(seg => seg.id === p.id);
-
-        processSegments.forEach(seg => {
+        segmentsByPid.get(p.id).forEach(([seg, segmentIndex]) => {
           if (seg.start > currentPos) {
             const gapPct = ((seg.start - currentPos) / totalTime) * 100;
             trackHtml += `<div style="width: ${gapPct}%; flex-shrink: 0;"></div>`;
           }
           const widthPct = ((seg.end - seg.start) / totalTime) * 100;
           const dur = seg.end - seg.start;
+          const segmentClass = animateSegments ? ' gantt-segment-pending' : '';
           trackHtml += `
-            <div class="gantt-block" style="width: ${widthPct}%; background: ${color};" 
+            <div class="gantt-block${segmentClass}" data-segment-index="${segmentIndex}" style="width: ${widthPct}%; background: ${color};"
                  onmouseenter="showGanttTip(event, 'Process P${p.id}', 'Arrival (AT): ${p.at}ms<br>Total Burst: ${p.bt}ms<br>Active Slice: [${seg.start} → ${seg.end}]ms (${dur}ms)')" 
                  onmouseleave="hideGanttTip()">
               <span>P${p.id}</span>
@@ -4683,6 +4933,22 @@
 
       // Attach crosshair mouse interaction
       setupGanttCrosshair(totalTime);
+      setGanttStep(animateSegments ? 0 : ganttSegmentCount);
+    }
+
+    async function revealGanttSegments(segmentCount, requestId) {
+      const segmentDelay = Math.min(180, 2400 / Math.max(segmentCount, 1));
+      const replayRequestId = ++ganttReplayRequestId;
+
+      for (let segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
+        if (
+          requestId !== scheduleRequestId ||
+          replayRequestId !== ganttReplayRequestId
+        ) return;
+
+        setGanttStep(segmentIndex + 1);
+        await new Promise(resolve => setTimeout(resolve, segmentDelay));
+      }
     }
 
     function setupGanttCrosshair(totalTime) {
@@ -4870,30 +5136,42 @@
     function renderDataTable(resMap, ps) {
       const tbody = document.getElementById('result-table-body');
       tbody.innerHTML = '';
+      const hasResults = Boolean(resMap);
 
       ps.forEach((p, idx) => {
         const color = PALETTE[idx % PALETTE.length];
-        const res = resMap[p.id];
+        const res = hasResults ? resMap[p.id] : null;
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><span class="pid-tag" style="background:${color};">P${p.id}</span></td>
           <td>${p.at}ms</td>
           <td>${p.bt}ms</td>
           <td>${p.pr}</td>
-          <td>${res.st}ms</td>
-          <td>${res.ct}ms</td>
-          <td style="font-weight: 700; color: #06b6d4;">${res.tat}ms</td>
-          <td style="font-weight: 700; color: var(--accent-primary);">${res.wt}ms</td>
-          <td style="font-weight: 700; color: #8b5cf6;">${res.rt}ms</td>
+          <td>${res ? `${res.st}ms` : '--'}</td>
+          <td>${res ? `${res.ct}ms` : '--'}</td>
+          <td style="font-weight: 700; color: #06b6d4;">${res ? `${res.tat}ms` : '--'}</td>
+          <td style="font-weight: 700; color: var(--accent-primary);">${res ? `${res.wt}ms` : '--'}</td>
+          <td style="font-weight: 700; color: #8b5cf6;">${res ? `${res.rt}ms` : '--'}</td>
         `;
         tbody.appendChild(tr);
       });
+
+      const tfoot = document.getElementById('result-table-foot');
+      if (!hasResults) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align: center; color: var(--text-dim);">
+              Run the simulation to calculate schedule results.
+            </td>
+          </tr>
+        `;
+        return;
+      }
 
       const avgWT = (ps.reduce((acc, p) => acc + resMap[p.id].wt, 0) / ps.length).toFixed(2);
       const avgTAT = (ps.reduce((acc, p) => acc + resMap[p.id].tat, 0) / ps.length).toFixed(2);
       const avgRT = (ps.reduce((acc, p) => acc + resMap[p.id].rt, 0) / ps.length).toFixed(2);
 
-      const tfoot = document.getElementById('result-table-foot');
       tfoot.innerHTML = `
         <tr>
           <td colspan="6" style="text-align: right; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.72rem; color: var(--text-dim);">Averages:</td>
@@ -5001,41 +5279,13 @@
     /* ==========================================================================
        BENCHMARK COMPARISON ENGINE (ALL 7 ALGORITHMS)
        ========================================================================== */
-    async function renderBenchmarkComparison(
-      processList,
-      quantum,
-      selectedAlgorithm = currentAlgorithm
-    ) {
+    function renderBenchmarkComparison(comparisonData, selectedAlgorithm) {
       const algos = ['fcfs', 'sjf', 'srtf', 'rr', 'priority', 'pp', 'mlfq'];
       const results = {};
       const logs = {};
-      const requestId = ++comparisonRequestId;
-      let responses;
 
-      try {
-        responses = await Promise.all(
-          algos.map(algorithm =>
-            requestSchedule(algorithm, processList, quantum)
-          )
-        );
-      } catch (error) {
-        if (requestId === comparisonRequestId) {
-          showScheduleError(
-            `Could not compare algorithms through the scheduler API. ${error.message}`
-          );
-          const recommendation = document.getElementById('analysis-recommendation');
-          if (recommendation) {
-            recommendation.textContent =
-              'A recommendation is unavailable because the algorithm comparison failed.';
-          }
-        }
-        return;
-      }
-
-      if (requestId !== comparisonRequestId) return;
-
-      algos.forEach((algorithm, index) => {
-        const response = responses[index];
+      algos.forEach(algorithm => {
+        const response = comparisonData.algorithms[algorithm];
         results[algorithm] = {
           avgWT: response.metrics.average_waiting_time,
           avgTAT: response.metrics.average_turnaround_time,
@@ -5370,19 +5620,25 @@
        SESSION HISTORY & SNAPSHOTS
        ========================================================================== */
     const STORAGE_KEY = 'intellisched_pro_runs_v2';
+    const HISTORY_LIMIT = 15;
 
     function loadHistoryEntries() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch (_) {
+        const entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(entries) ? entries.slice(0, HISTORY_LIMIT) : [];
+      } catch (error) {
+        console.error('Unable to read saved simulation history.', error);
         return [];
       }
     }
 
     function saveRunToHistory(algo, ps, q, log, metrics) {
       const entries = loadHistoryEntries();
+      let id = Date.now();
+      while (entries.some(entry => entry.id === id)) id++;
+
       const newEntry = {
-        id: Date.now(),
+        id,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         algo,
         quantum: q,
@@ -5392,11 +5648,15 @@
       };
 
       entries.unshift(newEntry);
-      if (entries.length > 15) entries.pop();
+      entries.length = Math.min(entries.length, HISTORY_LIMIT);
 
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      } catch (_) {}
+      } catch (error) {
+        console.error('Unable to save simulation history.', error);
+        showToast('Could not save simulation history. Check available browser storage.', 'warning');
+        return;
+      }
 
       document.getElementById('history-count-badge').textContent = entries.length;
     }
@@ -5404,6 +5664,7 @@
     function renderHistory() {
       const container = document.getElementById('history-grid');
       const entries = loadHistoryEntries();
+      document.getElementById('history-count-badge').textContent = entries.length;
 
       if (!entries.length) {
         container.innerHTML = `
@@ -5447,19 +5708,27 @@
 
     function restoreHistoryRun(id) {
       const entry = loadHistoryEntries().find(e => e.id === id);
-      if (!entry) return;
+      if (
+        !entry ||
+        !Array.isArray(entry.processes) ||
+        entry.processes.length === 0 ||
+        !ALGO_METADATA[entry.algo]
+      ) {
+        showToast('This history entry cannot be restored.', 'warning');
+        return;
+      }
 
-      processes = JSON.parse(JSON.stringify(entry.processes));
+      processes = entry.processes.map(process => ({ ...process }));
       processCounter = Math.max(...processes.map(p => p.id)) + 1;
       document.getElementById('input-quantum').value = entry.quantum || 2;
       selectAlgorithm(entry.algo);
       renderProcessInputs();
-      runSimulation();
 
       const ganttTab = document.querySelector('.tab-item');
       switchTab('gantt', ganttTab);
       showToast('Workload restored from history', 'info');
       playTone(540, 'sine', 0.1);
+      runSimulation({ animateGantt: true, saveHistory: false });
     }
 
     function clearHistory() {
@@ -5473,7 +5742,7 @@
        COMMAND PALETTE CONTROLLER (Ctrl+K / ⌘K)
        ========================================================================== */
     const COMMANDS = [
-      { id: 'run', title: 'Run Current Simulation', shortcut: 'Enter', action: () => runSimulation() },
+      { id: 'run', title: 'Run Current Simulation', shortcut: 'Enter', action: () => runSimulation({ animateGantt: true }) },
       { id: 'fcfs', title: 'Switch to First Come First Serve (FCFS)', shortcut: 'Algo', action: () => selectAlgorithm('fcfs') },
       { id: 'sjf', title: 'Switch to Shortest Job First (SJF)', shortcut: 'Algo', action: () => selectAlgorithm('sjf') },
       { id: 'srtf', title: 'Switch to Shortest Remaining Time First (SRTF)', shortcut: 'Algo', action: () => selectAlgorithm('srtf') },
@@ -5534,7 +5803,7 @@
       } else if (e.key === 'Escape') {
         closeCommandPalette();
       } else if (e.key === 'Enter' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-        runSimulation();
+        runSimulation({ animateGantt: true });
       }
     });
 
@@ -5631,17 +5900,25 @@
        ========================================================================== */
     function updateStatusBar(algoName, metrics) {
       const sbAlgo = document.getElementById('sb-algo-text');
+      const sbStatus = document.getElementById('sb-status-label');
       const sbProcs = document.getElementById('sb-proc-count');
       const sbCpu = document.getElementById('sb-cpu-val');
       const sbSpan = document.getElementById('sb-span-val');
 
       if (sbAlgo) sbAlgo.textContent = algoName || 'Round Robin';
+      if (sbStatus) sbStatus.textContent = metrics ? 'Ready' : 'Awaiting run';
       if (sbProcs) sbProcs.textContent = processes.length;
       if (sbCpu) {
-        sbCpu.textContent = metrics.cpu + '%';
-        sbCpu.style.color = parseFloat(metrics.cpu) >= 90 ? 'var(--color-success)' : parseFloat(metrics.cpu) >= 70 ? 'var(--color-warning)' : 'var(--color-danger)';
+        sbCpu.textContent = metrics ? metrics.cpu + '%' : '--';
+        sbCpu.style.color = metrics
+          ? parseFloat(metrics.cpu) >= 90
+            ? 'var(--color-success)'
+            : parseFloat(metrics.cpu) >= 70
+              ? 'var(--color-warning)'
+              : 'var(--color-danger)'
+          : 'var(--text-muted)';
       }
-      if (sbSpan) sbSpan.textContent = metrics.maxCT + 'ms';
+      if (sbSpan) sbSpan.textContent = metrics ? metrics.maxCT + 'ms' : '--';
     }
 
     /* ==========================================================================
@@ -5649,8 +5926,10 @@
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
       loadTheme();
-      loadPreset('basic');
       selectAlgorithm('rr');
+      loadPreset('basic');
+      document.getElementById('history-count-badge').textContent =
+        loadHistoryEntries().length;
 
       document.querySelectorAll('.algo-btn').forEach((button) => {
         button.setAttribute('role', 'button');
